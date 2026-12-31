@@ -299,6 +299,31 @@ class MainActivity : Activity() {
 
         @JavascriptInterface fun online(): Boolean = isOnline()
 
+        // a connected Wi-Fi can still have no internet, so really ask a few sites.
+        // this app stays outside its own VPN, so this tests the line itself
+        @JavascriptInterface fun checkNet() {
+            thread {
+                val result = when {
+                    reaches("https://www.gstatic.com/generate_204") ||
+                        reaches("https://cp.cloudflare.com/generate_204") -> "ok"
+                    reaches("https://www.aparat.com") -> "local"
+                    else -> "none"
+                }
+                TunnelService.log("Internet check: $result")
+                runOnUiThread { js("onNetCheck", result) }
+            }
+        }
+
+        private fun reaches(address: String): Boolean = try {
+            val c = URL(address).openConnection() as HttpURLConnection
+            c.connectTimeout = 5000
+            c.readTimeout = 5000
+            c.requestMethod = "HEAD"
+            val answered = c.responseCode in 200..499
+            c.disconnect()
+            answered
+        } catch (e: Exception) { false }
+
         @JavascriptInterface fun systemDark(): Boolean =
             resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 

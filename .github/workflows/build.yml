@@ -1,9 +1,6 @@
 name: Build and Publish Maxware APK
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -14,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Maxware
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Checkout Xray library
+      - name: Checkout Xray source
         uses: actions/checkout@v4
         with:
           repository: 2dust/AndroidLibXrayLite
@@ -42,7 +39,12 @@ jobs:
       - name: Install Android SDK and NDK
         working-directory: libxray
         run: |
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" "ndk;29.0.14206865"
+          sdkmanager --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "platform-tools" \
+            "ndk;29.0.14206865"
+
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
 
       - name: Build libv2ray
@@ -50,14 +52,26 @@ jobs:
         run: |
           go install golang.org/x/mobile/cmd/gomobile@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
           mkdir -p assets data
           bash gen_assets.sh download
           cp -v data/*.dat assets/
+
           gomobile init
           go mod tidy
-          gomobile bind -v -androidapi 24 -trimpath -ldflags='-s -w -buildid= -checklinkname=0' ./
+
+          gomobile bind \
+            -v \
+            -androidapi 24 \
+            -trimpath \
+            -ldflags="-s -w -buildid= -checklinkname=0" \
+            ./
+
           test -s libv2ray.aar
-          install -D -m 0644 libv2ray.aar "$GITHUB_WORKSPACE/app/libs/libv2ray.aar"
+
+          install -D -m 0644 \
+            libv2ray.aar \
+            "$GITHUB_WORKSPACE/app/libs/libv2ray.aar"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -72,14 +86,14 @@ jobs:
           mkdir -p release
           APK=$(find app/build/outputs/apk -type f -name '*.apk' | head -n 1)
           test -n "$APK"
-          cp "$APK" release/Maxware-4.0.0.apk
-          test -s release/Maxware-4.0.0.apk
+          cp "$APK" release/Maxware-5.0.0.apk
+          test -s release/Maxware-5.0.0.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Maxware-4.0.0-APK
-          path: release/Maxware-4.0.0.apk
+          name: Maxware-5.0.0-APK
+          path: release/Maxware-5.0.0.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -87,4 +101,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload v4.0.0 release/Maxware-4.0.0.apk --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload v5.0.0 \
+            release/Maxware-5.0.0.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber

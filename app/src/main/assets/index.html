@@ -77,7 +77,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;st
 nav [aria-current]{color:var(--blue)}
 dialog{margin:auto auto 0;width:min(100%,520px);max-width:100%;max-height:80vh;border:0;border-radius:28px 28px 0 0;padding:22px;background:var(--sheet);color:var(--ink)}
 #sheet{height:75vh}dialog::backdrop{background:#0009}
-#toast{position:fixed;bottom:170px;left:16px;right:16px;max-width:488px;margin:auto;background:#f9f8ff;color:#1b1b21;border-radius:8px;padding:14px 16px}
+#toast{position:fixed;top:calc(72px + env(safe-area-inset-top));z-index:50;box-shadow:0 4px 16px #0004;left:16px;right:16px;max-width:488px;margin:auto;background:#f9f8ff;color:#1b1b21;border-radius:8px;padding:14px 16px}
 .bar{display:flex;align-items:center;margin:0 -16px 10px;border-bottom:1px solid var(--line)}
 .bar button{width:52px;height:48px;font-size:26px}.bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5}
 .group{margin-inline-end:auto;margin-inline-start:28px;color:var(--blue);font-weight:700;align-self:stretch;display:grid;place-items:center;border-bottom:3px solid var(--blue)}
@@ -175,6 +175,25 @@ input,textarea{-webkit-user-select:text;user-select:text}
 #ask .pill{flex:1;padding:12px}
 #ask #askOk{background:#b3261e;color:#fff}
 :root[data-theme=light] :is(#pop button.danger,#ask>svg){color:#b3261e}
+/* simple style: flat neutral surfaces, the theme color only as accent */
+:root[data-theme=dark]{--bg:#111214;--top:#111214;--low:#1b1d20;--card:#1b1d20;--sheet:#1b1d20;--hero:#1b1d20}
+:root[data-theme=light]{--bg:#f4f5f7;--top:#f4f5f7;--low:#fff;--card:#fff;--sheet:#fff;--hero:#e9ebef}
+body.home{background:var(--bg)}
+:root[data-theme] body.home.connected{--top:var(--bg)}
+.rings i{display:none}.connecting .rings i{display:block}
+.power{box-shadow:none}
+.grid{background:var(--card);gap:0}.tile{background:none;border-radius:0}
+.tag{background:none;color:var(--blue);padding:0}
+li.cfg{border-radius:14px}nav{box-shadow:none}
+#fab{background:var(--blue);color:var(--on);box-shadow:none;border-radius:50%}
+:root[data-theme=dark]{--bg:#050a24;--top:#050a24;--low:#14215c;--card:#14215c;--sheet:#0e1844;--hero:#1b2b73;--sec:#2541a8;--blue:#2f86ff;--on:#fff;--ink:#fff;--mute:#b9c8ff;--pink:#00e676;--plum:#007a42}
+:root[data-theme=light]{--bg:#dfe9ff;--top:#dfe9ff;--low:#fff;--card:#fff;--sheet:#fff;--hero:#c3d5ff;--sec:#c3d5ff;--blue:#0050ff;--on:#fff;--ink:#07103a;--mute:#34427a;--pink:#00a650;--plum:#007a42}
+#power{box-shadow:0 0 0 14px color-mix(in srgb,var(--blue) 28%,transparent),0 10px 34px color-mix(in srgb,var(--blue) 70%,transparent)}
+.connected #power{color:#00220f;box-shadow:0 0 0 14px color-mix(in srgb,var(--pink) 28%,transparent),0 10px 34px color-mix(in srgb,var(--pink) 70%,transparent)}
+.grid,#current,li.cfg{border:1.5px solid color-mix(in srgb,var(--blue) 55%,transparent)}
+.three b{color:var(--blue);font-size:19px}.three .tile+.tile+.tile b{color:var(--pink)}
+.tag{background:var(--blue);color:#fff;padding:0 10px}
+nav [aria-current]{background:var(--blue);color:#fff;border-radius:20px;padding:6px 0}
 </style>
 </head>
 <body class="home">
@@ -253,7 +272,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <dialog id="edit"><h2>ویرایش</h2><input id="eName" placeholder="نام"><textarea id="eLink" dir="ltr"></textarea><button class="pill on" id="eSave">ذخیره</button> <button class="pill" data-close>بستن</button></dialog>
 <dialog id="manual"><h2 id="mTitle"></h2><input id="mName" placeholder="نام"><input id="mHost" placeholder="آدرس سرور"><input id="mPort" inputmode="numeric" placeholder="پورت"><input id="mKey" placeholder="UUID / رمز / کلید"><input id="mExtra"><button class="pill on" id="mSave">ذخیره</button> <button class="pill" data-close>بستن</button></dialog>
 <dialog id="drawer" aria-label="منو">
- <div class="brand"><div><small><span>نسخه</span> <bdi>4.0.0</bdi> <span>بتا</span></small></div></div>
+ <div class="brand"><div><small><span>نسخه</span> <bdi>5.0.0</bdi> <span>بتا</span></small></div></div>
  <button class="item" data-open="settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.500-1-2 3.500L6.500 11a7.600 7.600 0 0 0 0 2l-2.100 1.600 2 3.500 2.500-1a7.600 7.600 0 0 0 1.700 1L11 21h4l.4-2.900a7.600 7.600 0 0 0 1.700-1l2.500 1 2-3.500zM13 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z" transform="translate(-1)"/></svg>تنظیمات</button>
 </dialog>
 <dialog id="settings"><div class="top"><button data-close aria-label="بازگشت"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-7-7 7 7 7"/></svg></button><h2>ظاهر</h2></div>
@@ -774,7 +793,13 @@ function dnsValues(){
 }
 const OFFLINE = 'اتصال اینترنت وجود ندارد';
 const isOnline = () => native?.online ? native.online() : navigator.onLine;
-window.onNet = online => { if (!online) say(OFFLINE); };
+// the real test only warns: a blocked test site must never stop a connection
+window.onNetCheck = r => {
+  if (r === 'none') say('اینترنت در دسترس نیست');
+  if (r === 'local') say('فقط اینترنت داخلی در دسترس است');
+};
+// a network switch drops the old network first, so look again before warning
+window.onNet = online => { if (!online) setTimeout(() => { if (!isOnline()) say(OFFLINE); }, 2500); };
 addEventListener('offline', () => onNet(false));
 $('power').onclick = () => {
   if (state === 'off' && !isOnline()) return say(OFFLINE);
@@ -787,6 +812,7 @@ function connect(){
   if (!native) return say('اتصال فقط داخل برنامه اندروید کار می‌کند');
   let config;
   try { config = toXray(s.link, true); } catch (e) { config = '!' + e.message; }
+  native.checkNet?.();
   mode = 'vpn'; onState('connecting');
   native.note?.('Connecting to ' + (countries.of(country(s.name).code || 'ZZ') === 'Unknown Region' ? s.name : countries.of(country(s.name).code)));
   native.connect(config, dnsValues() || d.dns.filter(Boolean).join(','));
@@ -852,7 +878,7 @@ setInterval(() => {
   if (!document.querySelector('[data-tab=data]').hidden) stats();
 }, 1000);
 /* appearance: theme, language, color */
-const COLORS = ['#6750a4','#1e88e5','#00897b','#43a047','#f9a825','#ef6c00','#e53935','#d81b60','#8e24aa','#3949ab','#00acc1','#6d4c41'];
+const COLORS = ['#6750a4','#1e88e5','#00897b','#43a047','#f9a825','#ef6c00','#e53935','#d81b60','#8e24aa','#3949ab','#6ea8fe','#6d4c41'];
 const root = document.documentElement;
 function hsl(hex){
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
@@ -863,10 +889,10 @@ function hsl(hex){
 const systemDark = () => native?.systemDark ? native.systemDark() : matchMedia('(prefers-color-scheme: dark)').matches;
 function appearance(){
   const fromPhone = d.phone ? native?.phoneColor?.() : '';
-  const {h, k} = hsl(fromPhone || d.color || '#00acc1');
+  const {h, k} = hsl(fromPhone || d.color || '#6ea8fe');
   root.style.setProperty('--h', h); root.style.setProperty('--k', k);
   root.dataset.theme = d.theme === 'light' || d.theme === 'dark' ? d.theme : systemDark() ? 'dark' : 'light';
-  all('#colors button').forEach(b => b.setAttribute('aria-pressed', !d.phone && b.dataset.c === (d.color || '#00acc1')));
+  all('#colors button').forEach(b => b.setAttribute('aria-pressed', !d.phone && b.dataset.c === (d.color || '#6ea8fe')));
   $('phone').setAttribute('aria-pressed', !!d.phone);
   all('[name=theme]').forEach(i => i.checked = i.value === (d.theme || 'system'));
   all('[name=lang]').forEach(i => i.checked = i.value === (d.lang || 'fa'));
@@ -905,7 +931,7 @@ all('[name=lang]').forEach(i => i.onchange = () => { d.lang = i.value; persist()
 $('settings').addEventListener('close', bars);
 
 /* English: the page is written in Persian and translated as text appears */
-const EN = {"حذف سرورهای نرسا؟":"Delete unreachable servers?","سرور نرسایی نیست":"No unreachable servers","سرور حذف می‌شود و قابل برگشت نیست.":"servers will be deleted. This can't be undone.","لغو":"Cancel","تست":"Test","ویرایش":"Edit","کد QR":"QR code","کپی JSON کامل":"Copy full JSON","کپی کانفیگ":"Duplicate","یک ردیف بالا":"Move up","یک ردیف پایین":"Move down","انتقال به بالا":"Move to top","لینک درست نیست":"Invalid link","متصل نیستید":"Not connected","متصل":"Connected","در حال اتصال…":"Connecting…","دانلود":"Download","آپلود":"Upload","پینگ":"Ping","برای تغییر مکان بزنید":"Tap to change location","کانفیگ":"Config","داده":"Data","منو":"Menu","اتصال":"Connect","افزودن":"Add","جستجو":"Search","گزینه‌ها":"Options","هنوز کانفیگی نیست.":"No configs yet.","متصل نیستید — برای تست بزنید":"Not connected — tap to test","متصل — برای تست بزنید":"Connected — tap to test","اتصال DNS":"Connect DNS","هر سرور DNS را وارد کنید و وصل شوید":"Enter any DNS server and connect","سرورهای DNS":"DNS servers","DNS 2 (پشتیبان، اختیاری)":"DNS 2 (backup, optional)","کل ترافیک":"Total traffic","امروز":"Today","آنلاین امروز":"Online today","لحظه‌ای":"Live","سرعت":"Speed","بیکار":"Idle","فعال":"Active","تاریخچه":"History","مصرف":"Usage","مکان‌ها":"Locations","بستن":"Close","بازخوانی":"Refresh","تست پینگ":"Ping test","خودکار (سریع‌ترین سرور)":"Automatic (fastest server)","خودکار":"Automatic","هنوز سروری نیست. روی بازخوانی بزنید.":"No servers yet. Tap Refresh.","افزودن کانفیگ یا ساب":"Add config or subscription","ذخیره":"Save","نام":"Name","آدرس سرور":"Server address","پورت":"Port","UUID / رمز / کلید":"UUID / password / key","روش رمزنگاری":"Encryption method","نام کاربری (اختیاری)":"Username (optional)","کلید عمومی سرور":"Server public key","نسخه":"Version","بتا":"beta","تنظیمات":"Settings","بازگشت":"Back","ظاهر":"Appearance","تم":"Theme","سیستم":"System","روشن":"Light","تیره":"Dark","زبان":"Language","رنگ":"Color","رنگ‌های گوشی":"Use phone colors","هگز، مثل #2E7D32":"Hex, e.g. #2E7D32","هگز":"Hex","اعمال":"Apply","رنگ گوشی روی این دستگاه در دسترس نیست":"Phone colors are not available on this device","کد رنگ درست نیست":"Invalid color code","وارد کردن از QR":"Import from QR","وارد کردن QR از عکس":"Import QR from image","وارد کردن از کلیپ‌بورد":"Import from clipboard","وارد کردن از فایل":"Import from file","چسباندن لینک":"Paste link","تست همه":"Test all","مرتب‌سازی بر اساس پینگ":"Sort by ping","آپدیت اشتراک‌ها":"Update subscriptions","تنظیمات اشتراک":"Subscription settings","حذف تکراری‌ها":"Remove duplicates","حذف نرسا":"Remove unreachable","کپی همه به کلیپ‌بورد":"Copy all to clipboard","پشتیبان‌گیری در فایل":"Back up to file","بازیابی از فایل":"Restore from file","حذف همه":"Delete all","همه کانفیگ‌ها حذف شوند؟":"Delete all configs?","کپی لینک":"Copy link","حذف":"Delete","اشتراک‌گذاری":"Share","گزینه‌های سرور":"Server options","فعالیت":"Activity","لاگ":"Log","هنوز چیزی ثبت نشده.":"Nothing logged yet.","کپی":"Copy","پاک کردن":"Clear","سروری نیست":"No servers","اتصال اینترنت وجود ندارد":"No internet connection","سرور جدیدی پیدا نشد":"No new servers found","این گزینه فقط داخل برنامه اندروید کار می‌کند":"This works only inside the Android app","کپی شد":"Copied","کپی نشد":"Copy failed","اول لینک اشتراک اضافه کنید":"Add a subscription link first","اشتراکی ثبت نشده":"No subscriptions","اشتراک حذف شد":"Subscription deleted","آدرس یا پورت درست نیست":"Invalid address or port","تست در حال انجام است":"A test is already running","سروری در دسترس نیست":"No server available","اتصال فقط داخل برنامه اندروید کار می‌کند":"Connecting works only inside the Android app","آدرس DNS درست نیست":"Invalid DNS address","در حال دریافت ساب…":"Fetching subscription…","دریافت ساب فقط داخل برنامه اندروید کار می‌کند":"Subscriptions work only inside the Android app","دریافت ساب ناموفق بود":"Could not fetch subscription","بازیابی شد":"Restored","فایل پشتیبان معتبر نیست":"Invalid backup file","پشتیبان ذخیره شد":"Backup saved","خواندن یا نوشتن فایل ناموفق بود":"Could not read or write the file","کلیپ‌بورد خالی است":"Clipboard is empty","مجوز VPN داده نشد":"VPN permission denied","مجوز VPN داده نشده":"VPN permission denied","آدرس سرور درست نیست":"Invalid server address","پلاگین Shadowsocks پشتیبانی نمی‌شود":"Shadowsocks plugins are not supported","این پروتکل هنوز پشتیبانی نمی‌شود":"This protocol is not supported yet"};
+const EN = {"اینترنت در دسترس نیست":"The internet is not reachable","فقط اینترنت داخلی در دسترس است":"Only the domestic internet is reachable","کانفیگ نامعتبر است":"Invalid config","سرور جواب نداد؛ سرور دیگری را امتحان کنید":"The server did not reply; try another one","حذف سرورهای نرسا؟":"Delete unreachable servers?","سرور نرسایی نیست":"No unreachable servers","سرور حذف می‌شود و قابل برگشت نیست.":"servers will be deleted. This can't be undone.","لغو":"Cancel","تست":"Test","ویرایش":"Edit","کد QR":"QR code","کپی JSON کامل":"Copy full JSON","کپی کانفیگ":"Duplicate","یک ردیف بالا":"Move up","یک ردیف پایین":"Move down","انتقال به بالا":"Move to top","لینک درست نیست":"Invalid link","متصل نیستید":"Not connected","متصل":"Connected","در حال اتصال…":"Connecting…","دانلود":"Download","آپلود":"Upload","پینگ":"Ping","برای تغییر مکان بزنید":"Tap to change location","کانفیگ":"Config","داده":"Data","منو":"Menu","اتصال":"Connect","افزودن":"Add","جستجو":"Search","گزینه‌ها":"Options","هنوز کانفیگی نیست.":"No configs yet.","متصل نیستید — برای تست بزنید":"Not connected — tap to test","متصل — برای تست بزنید":"Connected — tap to test","اتصال DNS":"Connect DNS","هر سرور DNS را وارد کنید و وصل شوید":"Enter any DNS server and connect","سرورهای DNS":"DNS servers","DNS 2 (پشتیبان، اختیاری)":"DNS 2 (backup, optional)","کل ترافیک":"Total traffic","امروز":"Today","آنلاین امروز":"Online today","لحظه‌ای":"Live","سرعت":"Speed","بیکار":"Idle","فعال":"Active","تاریخچه":"History","مصرف":"Usage","مکان‌ها":"Locations","بستن":"Close","بازخوانی":"Refresh","تست پینگ":"Ping test","خودکار (سریع‌ترین سرور)":"Automatic (fastest server)","خودکار":"Automatic","هنوز سروری نیست. روی بازخوانی بزنید.":"No servers yet. Tap Refresh.","افزودن کانفیگ یا ساب":"Add config or subscription","ذخیره":"Save","نام":"Name","آدرس سرور":"Server address","پورت":"Port","UUID / رمز / کلید":"UUID / password / key","روش رمزنگاری":"Encryption method","نام کاربری (اختیاری)":"Username (optional)","کلید عمومی سرور":"Server public key","نسخه":"Version","بتا":"beta","تنظیمات":"Settings","بازگشت":"Back","ظاهر":"Appearance","تم":"Theme","سیستم":"System","روشن":"Light","تیره":"Dark","زبان":"Language","رنگ":"Color","رنگ‌های گوشی":"Use phone colors","هگز، مثل #2E7D32":"Hex, e.g. #2E7D32","هگز":"Hex","اعمال":"Apply","رنگ گوشی روی این دستگاه در دسترس نیست":"Phone colors are not available on this device","کد رنگ درست نیست":"Invalid color code","وارد کردن از QR":"Import from QR","وارد کردن QR از عکس":"Import QR from image","وارد کردن از کلیپ‌بورد":"Import from clipboard","وارد کردن از فایل":"Import from file","چسباندن لینک":"Paste link","تست همه":"Test all","مرتب‌سازی بر اساس پینگ":"Sort by ping","آپدیت اشتراک‌ها":"Update subscriptions","تنظیمات اشتراک":"Subscription settings","حذف تکراری‌ها":"Remove duplicates","حذف نرسا":"Remove unreachable","کپی همه به کلیپ‌بورد":"Copy all to clipboard","پشتیبان‌گیری در فایل":"Back up to file","بازیابی از فایل":"Restore from file","حذف همه":"Delete all","همه کانفیگ‌ها حذف شوند؟":"Delete all configs?","کپی لینک":"Copy link","حذف":"Delete","اشتراک‌گذاری":"Share","گزینه‌های سرور":"Server options","فعالیت":"Activity","لاگ":"Log","هنوز چیزی ثبت نشده.":"Nothing logged yet.","کپی":"Copy","پاک کردن":"Clear","سروری نیست":"No servers","اتصال اینترنت وجود ندارد":"No internet connection","سرور جدیدی پیدا نشد":"No new servers found","این گزینه فقط داخل برنامه اندروید کار می‌کند":"This works only inside the Android app","کپی شد":"Copied","کپی نشد":"Copy failed","اول لینک اشتراک اضافه کنید":"Add a subscription link first","اشتراکی ثبت نشده":"No subscriptions","اشتراک حذف شد":"Subscription deleted","آدرس یا پورت درست نیست":"Invalid address or port","تست در حال انجام است":"A test is already running","سروری در دسترس نیست":"No server available","اتصال فقط داخل برنامه اندروید کار می‌کند":"Connecting works only inside the Android app","آدرس DNS درست نیست":"Invalid DNS address","در حال دریافت ساب…":"Fetching subscription…","دریافت ساب فقط داخل برنامه اندروید کار می‌کند":"Subscriptions work only inside the Android app","دریافت ساب ناموفق بود":"Could not fetch subscription","بازیابی شد":"Restored","فایل پشتیبان معتبر نیست":"Invalid backup file","پشتیبان ذخیره شد":"Backup saved","خواندن یا نوشتن فایل ناموفق بود":"Could not read or write the file","کلیپ‌بورد خالی است":"Clipboard is empty","مجوز VPN داده نشد":"VPN permission denied","مجوز VPN داده نشده":"VPN permission denied","آدرس سرور درست نیست":"Invalid server address","پلاگین Shadowsocks پشتیبانی نمی‌شود":"Shadowsocks plugins are not supported","این پروتکل هنوز پشتیبانی نمی‌شود":"This protocol is not supported yet"};
 const PATTERNS = [
   [/^در حال تست (.+)$/, 'Testing $1'], [/^(\d+) سرور اضافه شد$/, '$1 servers added'], [/^نتیجه‌ی تست: (.+)$/, 'Test result: $1'],
   [/^مجموع (\d+) روز اخیر: (.+)$/, 'Total of last $1 days: $2'], [/^حذف (.+)$/, 'Delete $1'], [/^افزودن (.+)$/, 'Add $1'],
@@ -944,6 +970,7 @@ new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? tran
   .observe(document.body, {childList:true, subtree:true, characterData:true});
 $('pop').onclick = e => e.target === $('pop') && $('pop').close();
 go('vpn'); render(); appearance(); language();
+setTimeout(() => native?.checkNet?.(), 1500);
 // built-in subscription: added once, fetched while the server list is empty
 const SUB = 'https://sky.parsiabr.com/sub/djMsODQ2MTYsMTc5ODYxNjA5MA.Jv52cC_CrWazK9tuHJ0tgbxPyY-guIQh5zuJlrrdgy8';
 if (!d.seeded) { d.seeded = true; if (!d.subs.includes(SUB)) d.subs.push(SUB); persist(); }

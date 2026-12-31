@@ -7,8 +7,8 @@ android {
         applicationId = "com.maxware.vpn"
         minSdk = 24
         targetSdk = 34
-        versionCode = 40
-        versionName = "4.0.0"
+        versionCode = 50
+        versionName = "5.0.0"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     buildTypes { getByName("debug") { isDebuggable = false } }

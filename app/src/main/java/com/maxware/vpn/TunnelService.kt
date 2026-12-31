@@ -112,10 +112,11 @@ class TunnelService : VpnService() {
         return START_NOT_STICKY
     }
 
-    /** stays in "connecting" until the server really answers, or the user cancels */
+    /** stays in "connecting" until the server answers, the user cancels, or five attempts fail */
     private fun check(id: Int, config: String, dns: List<String>, started: Long) {
         if (config.startsWith("!")) {
             log("Invalid config: " + config.drop(1))
+            worker.execute { if (id == generation.get()) close("کانفیگ نامعتبر است") }
             return
         }
         var count = 0
@@ -140,6 +141,11 @@ class TunnelService : VpnService() {
             val short = reason.substringAfterLast(" > ").take(200)
             if (short != last || count % 10 == 0) log("Attempt $count failed: $short")
             last = short
+            // don't spin forever on a dead server
+            if (count >= 5) {
+                worker.execute { if (id == generation.get()) close("سرور جواب نداد؛ سرور دیگری را امتحان کنید") }
+                return
+            }
             try { Thread.sleep(3000) } catch (_: InterruptedException) { return }
         }
     }

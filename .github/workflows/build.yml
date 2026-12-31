@@ -1,19 +1,23 @@
-name: Build Maxware APK
+name: Build and Publish Maxware APK
+
 on:
   push:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Maxware
         uses: actions/checkout@v4
 
-      - name: Checkout official Xray Android library source
+      - name: Checkout Xray library
         uses: actions/checkout@v4
         with:
           repository: 2dust/AndroidLibXrayLite
@@ -35,13 +39,13 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android SDK and NDK required by upstream library
+      - name: Install Android SDK and NDK
         working-directory: libxray
         run: |
           sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools" "ndk;29.0.14206865"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
 
-      - name: Build libv2ray.aar from official source
+      - name: Build libv2ray
         working-directory: libxray
         run: |
           go install golang.org/x/mobile/cmd/gomobile@latest
@@ -60,12 +64,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
+      - name: Build APK
         run: gradle :app:assembleDebug --stacktrace
 
-      - name: Upload APK artifact
+      - name: Prepare APK
+        run: |
+          mkdir -p release
+          APK=$(find app/build/outputs/apk -type f -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" release/Maxware-4.0.0.apk
+          test -s release/Maxware-4.0.0.apk
+
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Maxware-debug-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: Maxware-4.0.0-APK
+          path: release/Maxware-4.0.0.apk
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v4.0.0 release/Maxware-4.0.0.apk --repo "$GITHUB_REPOSITORY" --clobber

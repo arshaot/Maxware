@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Max</title>
+<style>
+:root{color-scheme:dark;--h:187;--k:1;--del:#ffb4ab;--line:#44464f;--warn:#4a2320;
+--bg:hsl(var(--h) calc(18% * var(--k)) 7%);--top:hsl(var(--h) calc(24% * var(--k)) 20%);--low:hsl(var(--h) calc(18% * var(--k)) 11%);--card:hsl(var(--h) calc(14% * var(--k)) 17%);--sheet:hsl(var(--h) calc(18% * var(--k)) 10%);
+--blue:hsl(var(--h) calc(92% * var(--k)) 80%);--on:hsl(var(--h) calc(60% * var(--k)) 10%);--hero:hsl(var(--h) calc(44% * var(--k)) 24%);--sec:hsl(var(--h) calc(42% * var(--k)) 27%);--donut:hsl(var(--h) calc(32% * var(--k)) 35%);
+--ink:#e4ebec;--mute:hsl(var(--h) calc(12% * var(--k)) 78%);--pink:#8ff0b4;--plum:#1f5a3c}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font:14px/1.6 Vazirmatn,Roboto,Tahoma,sans-serif;background:var(--bg);color:var(--ink);max-width:520px;margin:auto;min-height:100vh}
+body.home{background:linear-gradient(var(--top),var(--bg) 85%) fixed}
+body.home.connected{--top:#1c4433}
+:root[data-theme=light] body.home.connected{--top:#c4ecd2}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{display:flex;align-items:center;gap:18px;padding:calc(18px + env(safe-area-inset-top)) 18px 14px}
+h1{font-size:23px;line-height:1.4}h2{font-size:16px;margin-bottom:12px}h3{color:var(--blue);font-size:16px;margin:28px 8px 14px}
+#menu{font-size:28px;line-height:1}
+main{padding:0 16px 130px}
+.center{text-align:center}
+.state{font-size:28px;font-weight:700;color:var(--blue);margin-top:18px}
+.connected .state{color:var(--pink)}
+#timer{font-size:46px;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums}
+.rings{position:relative;width:260px;height:260px;margin:34px auto;display:grid;place-items:center}
+.rings i{position:absolute;border-radius:50%;border:3px solid var(--blue);inset:30px;opacity:.22}
+.rings i+i{inset:15px;opacity:.16}.rings i+i+i{inset:0;opacity:.1}
+.connected .rings i{border-color:var(--pink)}
+.connecting .rings i{animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.power{position:relative;width:172px;height:172px;border-radius:50%;background:var(--blue);color:var(--on);display:grid;place-items:center;box-shadow:0 8px 24px #0007}
+.connected #power{background:var(--pink)}
+.power svg{width:82px;height:82px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.grid{display:grid;gap:3px;border-radius:26px;overflow:hidden;margin-bottom:36px}
+.three{grid-template-columns:repeat(3,1fr)}
+.tile{background:var(--card);border-radius:6px;padding:16px 10px}
+.tile small{display:block;color:var(--mute)}.tile b{display:block;font-size:17px}
+bdi,.ltr{direction:ltr;unicode-bidi:isolate}
+.card{background:var(--low);border-radius:28px;padding:20px;margin-bottom:14px;text-align:right}
+#current{display:flex;align-items:center;gap:16px;width:100%;background:var(--card);min-height:88px}
+#current span{flex:1}#current b{display:block;font-size:16px}
+.hero{display:flex;justify-content:space-between;align-items:center;background:var(--hero)}
+.hero strong{display:block;font-size:36px}
+.donut{width:120px;height:120px;border-radius:50%;background:var(--donut);display:grid;place-items:center;position:relative;--p:0}
+.donut.has{background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--pink) 0)}
+.donut span{width:90px;height:90px;border-radius:50%;background:var(--hero);display:grid;place-items:center;font-weight:700}
+.dot::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-inline-end:8px}
+.dot.u::before{background:var(--pink)}
+.two{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.two .tile{padding:18px}.two b{font-size:26px}
+.pill{background:var(--sec);border-radius:99px;padding:9px 20px;font-weight:700}
+.pill.on{background:var(--blue);color:var(--on)}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:14px;overflow-x:auto}
+.between{justify-content:space-between}
+#chart{display:flex;gap:4px;height:180px;margin-top:14px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(#0000 0 39px,var(--line) 39px 40px) top/100% 160px no-repeat}
+.col{flex:1;display:flex;gap:2px;align-items:flex-end;justify-content:center}
+.col i{width:40%;max-width:12px;background:var(--blue);min-height:3px;border-radius:4px 4px 0 0}.col i+i{background:var(--pink)}
+.days{display:flex;gap:4px;font-size:10px;margin:6px 0;color:var(--mute)}.days span{flex:1;text-align:center}
+li{list-style:none;display:flex;align-items:center;background:var(--card);border-radius:22px;margin-bottom:8px}
+li .pick{flex:1;min-width:0;text-align:right;padding:14px 18px}
+li.sel,.auto.sel{background:var(--sec)}
+.name{display:block;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+small{color:var(--mute)}.del{color:var(--del);padding:14px}
+.auto{display:block;width:100%;text-align:right;background:var(--card);border-radius:22px;padding:18px;margin-bottom:8px}
+input,textarea{width:100%;direction:ltr;text-align:right;background:none;border:1px solid #8e9099;border-radius:22px;padding:14px 18px;margin-bottom:14px}
+textarea{height:130px}
+.chip{border:1px solid #8e9099;border-radius:12px;padding:8px 18px}.chip.on{background:var(--sec);border-color:var(--sec)}
+nav{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:496px;margin:auto;display:flex;background:var(--card);padding:12px 6px;border-radius:30px;box-shadow:0 6px 20px #0005}
+nav button{flex:1;color:var(--mute);font-weight:700;font-size:12px}
+nav i{display:block;width:24px;height:24px;margin:0 auto 5px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--blue)}
+dialog{margin:auto auto 0;width:min(100%,520px);max-width:100%;max-height:80vh;border:0;border-radius:28px 28px 0 0;padding:22px;background:var(--sheet);color:var(--ink)}
+#sheet{height:75vh}dialog::backdrop{background:#0009}
+#toast{position:fixed;bottom:170px;left:16px;right:16px;max-width:488px;margin:auto;background:#f9f8ff;color:#1b1b21;border-radius:8px;padding:14px 16px}
+.bar{display:flex;align-items:center;margin:0 -16px 10px;border-bottom:1px solid var(--line)}
+.bar button{width:52px;height:48px;font-size:26px}.bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.5}
+.group{margin-inline-end:auto;margin-inline-start:28px;color:var(--blue);font-weight:700;align-self:stretch;display:grid;place-items:center;border-bottom:3px solid var(--blue)}
+[data-tab=configs]{padding-bottom:150px}
+li.cfg{border-radius:18px;align-items:stretch;border-inline-start:5px solid transparent}li.cfg.sel{border-color:var(--blue)}
+.cfg .pick{padding:12px 16px}.cfg small{display:block;text-align:right}
+.tag{display:inline-block;background:var(--blue);color:var(--on);border-radius:8px;padding:0 10px;font-weight:700;margin-inline-end:8px}
+.side{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:8px}
+.badge{background:var(--plum);border-radius:99px;padding:3px 12px;direction:ltr}
+.side button{padding:6px 10px;font-size:20px}
+#fab{position:fixed;left:18px;bottom:176px;width:58px;height:58px;border-radius:20px;background:var(--hero);font-size:20px;box-shadow:0 6px 16px #0008}
+#strip{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:12px;right:12px;border-radius:20px;background:var(--card);padding:14px 20px}
+#pop{margin:auto;width:min(80%,320px);max-height:85vh;border-radius:24px;padding:8px;background:var(--sheet)}
+#pop button{display:flex;gap:18px;width:100%;text-align:right;padding:13px 16px;font-weight:700}
+#pop button span{width:22px;text-align:center}
+.blob{width:66px;height:66px;background:var(--on);clip-path:polygon(50% 0,62% 9%,77% 5%,83% 19%,96% 25%,92% 40%,100% 52%,91% 63%,94% 78%,79% 83%,73% 96%,59% 92%,48% 100%,37% 91%,22% 94%,17% 80%,4% 73%,9% 59%,0 48%,9% 36%,6% 21%,21% 17%,27% 3%,41% 8%);animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.connecting #power{background:var(--mute)}.connecting .state{color:var(--mute)}
+.flag{font-size:34px;font-style:normal}
+[data-ping],.pill.on[data-ping]{background:#8ff0b4;color:#06301a}
+.ok{color:var(--pink)!important;font-weight:700}.bad{color:var(--del)!important}
+.badge.ok{background:#1f5a3c;color:#d6ffe6!important}
+.ms{direction:ltr;unicode-bidi:isolate;display:inline-block}
+button:disabled{opacity:.7}
+.badge.bad{background:var(--warn)}
+#sheet .pill{white-space:nowrap;padding:9px 16px}
+#sheet{height:calc(100vh - 188px);max-height:none;margin-bottom:92px;padding:6px 11px 12px;border-radius:30px 30px 0 0}
+#sheet::backdrop{background:linear-gradient(#0009 calc(100% - 67px),#0000 0)}
+#sheet>.row:first-child{padding:0 12px;margin-bottom:12px}#sheet h1{font-size:21px}
+#sheet>.row{gap:8px}#sheet .pill{height:39px;padding:0 16px;font-size:14px}
+#sheet [data-ping],#sheet .pill.on[data-ping]{background:var(--blue);color:var(--on);min-width:87px}
+#sheet .auto{height:52px;padding:0 15px;margin-bottom:2px;background:var(--bg);border-radius:19px 19px 8px 8px;font-size:15px}
+#sheet .auto.sel{background:var(--sec);border-radius:19px}
+#places li{background:var(--bg);border-radius:8px;margin-bottom:2px;height:67px}
+#places li.sel{background:var(--sec);border-radius:19px}
+#places .pick{display:flex;align-items:center;gap:11px;padding:0 15px}
+.who{flex:1;min-width:0;text-align:right}.who .name{font-weight:400;font-size:15px;line-height:22px;direction:ltr;text-align:right}
+.who small{display:block;text-align:right;font-size:13px;line-height:19px}
+.fl{width:34px;height:23px;border-radius:6px;overflow:hidden;flex:none;display:grid;place-items:center;font-style:normal;font-size:24px}
+.fl svg{width:100%;height:100%;display:block}
+.chipms{min-width:52px;height:25px;border-radius:99px;padding:0 9px;background:#687426;color:#fff;font-size:12px;line-height:25px;direction:ltr}
+.chipms.bad{background:#7a2e2a;color:#fff!important}
+#drawer{margin:0 0 0 auto;width:78%;max-width:400px;height:100%;max-height:100%;padding:28px 24px;border-radius:20px 0 0 20px;background:var(--sheet);outline:0}
+.brand{display:flex;align-items:center;gap:26px;margin-bottom:34px}
+.brand b{display:block;font-size:21px;direction:ltr;text-align:right}.brand small{display:block;font-size:13px}
+.item{display:flex;align-items:center;gap:18px;width:100%;height:53px;font-size:15px;color:var(--mute);text-align:right}
+.item svg{width:24px;height:24px;flex:none;fill:currentColor}
+:root[data-theme=light]{color-scheme:light;--bg:hsl(var(--h) calc(30% * var(--k)) 97%);--top:hsl(var(--h) calc(60% * var(--k)) 87%);--low:hsl(var(--h) calc(26% * var(--k)) 93%);--card:hsl(var(--h) calc(24% * var(--k)) 89%);--sheet:hsl(var(--h) calc(30% * var(--k)) 95%);--blue:hsl(var(--h) calc(85% * var(--k)) 28%);--on:hsl(var(--h) calc(60% * var(--k)) 98%);--hero:hsl(var(--h) calc(60% * var(--k)) 85%);--sec:hsl(var(--h) calc(52% * var(--k)) 82%);--donut:hsl(var(--h) calc(35% * var(--k)) 72%);--mute:hsl(var(--h) calc(12% * var(--k)) 30%);--ink:#161d1f;--pink:#11652f;--plum:#bdeccd;--del:#b3261e;--line:#c5ccd0;--warn:#ffdad6}
+#settings{margin:auto;width:100%;max-width:520px;height:100%;max-height:100%;border-radius:0;padding:0 15px 24px;background:var(--bg);outline:0}
+.top{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:17px;height:64px;margin:0 -15px;padding:0 15px;background:var(--bg)}
+.top button{width:24px;height:24px}.top svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+.top h2{font-size:21px;margin:0}
+#settings h3{font-size:15px;margin:22px 11px 9px}
+.box{background:var(--low);border-radius:26px;padding:15px}
+.opt{display:flex;align-items:center;gap:17px;height:31px;padding:0 2px;font-size:15px}
+.opt input{appearance:none;-webkit-appearance:none;flex:none;width:19px;height:19px;margin:0;padding:0;border:2px solid var(--mute);border-radius:50%}
+.opt input:checked{border-color:var(--blue);background:radial-gradient(circle,var(--blue) 0 4.5px,transparent 5px)}
+#phone{display:block;height:30px;margin:8px 0 8px;padding:0 15px;border:1px solid var(--line);border-radius:11px;font-size:13px;color:var(--mute)}
+#phone[aria-pressed=true]{background:var(--sec);color:var(--ink)}
+.swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 8px;margin:0 0 16px}
+.swatches button{aspect-ratio:1;border-radius:50%;color:#fff;font-size:20px;line-height:1}
+.swatches [aria-pressed=true]{border-radius:12px}.swatches [aria-pressed=true]::after{content:"✓"}
+.hex{display:flex;gap:8px;align-items:center}.hex input{flex:1;min-width:0;height:53px;margin:0;border-radius:20px}
+#apply{flex:none;height:39px;padding:0 16px;border-radius:99px;background:var(--sec);font-weight:700}
+[dir=ltr] :is(.card,.auto,.item,li .pick,#pop button,.cfg small,.who,.who .name,.who small,.brand b,input,textarea){text-align:left}
+[dir=ltr] #drawer{margin:0 auto 0 0;border-radius:0 20px 20px 0}
+[dir=ltr] #current em{transform:scaleX(-1)}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+/* fit the home screen on shorter phones without scrolling */
+[data-tab=vpn] .rings{width:min(260px,29vh);height:min(260px,29vh);margin:2vh auto}
+[data-tab=vpn] .power{width:66%;height:66%}
+[data-tab=vpn] .power svg{width:48%;height:48%}
+[data-tab=vpn] .state{margin-top:1vh}
+#flag svg{width:42px;height:28px;border-radius:5px;display:block}
+.cflag svg{width:24px;height:16px;border-radius:3px;vertical-align:-2px;margin-inline-end:8px}
+#pop.drop{position:fixed;inset:auto;margin:0;width:230px;max-height:calc(100% - 24px);border-radius:20px;box-shadow:0 8px 28px #0006}
+#pop.drop::backdrop{background:transparent}
+#pop.drop button{align-items:center;padding:11px 16px;font-weight:500}
+#pop svg,.cfg .side svg{width:22px;height:22px;fill:currentColor;flex:none}
+.logrow{display:flex;align-items:center;gap:12px;padding:9px 0;font-weight:400;font-size:14px}
+.logrow i{width:9px;height:9px;border-radius:50%;flex:none;background:#758a8d}
+.logrow.good i{background:#6b259c}.logrow.err i{background:#b3261e}
+.logrow small{color:var(--mute);font-size:11px;flex:none}
+.logrow span{min-width:0;overflow-wrap:anywhere}
+.nolog{color:var(--mute);font-weight:400;font-size:14px}
+#pop button{align-items:center;padding:11px 14px;border-radius:14px;font-weight:500}
+#pop button:active{background:var(--sec)}#pop button:focus:not(:active){outline:0}
+#pop hr{border:0;border-top:1px solid #8e909944;margin:6px 14px}
+#pop button.danger,#ask>svg{color:#ffb4ab}
+#ask{margin:auto;width:min(86%,340px);border-radius:28px;text-align:center}
+#ask>svg{width:36px;height:36px;fill:currentColor}
+#ask h2{margin:10px 0;font-size:19px}
+#ask div{display:flex;gap:10px;margin-top:20px}
+#ask .pill{flex:1;padding:12px}
+#ask #askOk{background:#b3261e;color:#fff}
+:root[data-theme=light] :is(#pop button.danger,#ask>svg){color:#b3261e}
+</style>
+</head>
+<body class="home">
+<header><button id="menu" aria-label="منو">☰</button><h1 id="title"></h1></header>
+<main>
+<section data-tab="vpn" class="center">
+ <p class="state" id="state">متصل نیستید</p><p id="timer">00:00:00</p>
+ <div class="rings"><i></i><i></i><i></i><button class="power" id="power" aria-label="اتصال"></button></div>
+ <div class="grid three">
+  <div class="tile"><small>دانلود</small><b class="ltr" id="down">0 KB/s</b></div>
+  <div class="tile"><small>آپلود</small><b class="ltr" id="up">0 KB/s</b></div>
+  <div class="tile"><small>پینگ</small><b class="ltr" id="ping">-</b></div>
+ </div>
+ <button class="card" id="current"><i class="flag" id="flag"></i><span><b id="curName"></b><small>برای تغییر مکان بزنید</small></span><em>‹</em></button>
+</section>
+
+<section data-tab="configs" hidden>
+ <div class="bar"><span class="group" id="group"></span><button id="plus" aria-label="افزودن">＋</button><button id="find" aria-label="جستجو"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button><button id="more" aria-label="گزینه‌ها">⋮</button></div>
+ <input id="q" type="search" placeholder="جستجو" hidden>
+ <ul id="list"></ul><p class="center" id="empty">هنوز کانفیگی نیست.</p>
+ <button id="fab" aria-label="اتصال">▶</button>
+ <div id="strip" role="status">متصل نیستید — برای تست بزنید</div>
+</section>
+
+<section data-tab="dns" hidden>
+ <div class="center">
+  <div class="rings"><button class="power" id="dnsPower" aria-label="اتصال DNS"></button></div>
+  <p class="state" id="dnsState" style="color:var(--ink)">متصل نیستید</p>
+  <p style="margin:12px 0 24px">هر سرور DNS را وارد کنید و وصل شوید</p>
+ </div>
+ <div class="card"><h2>سرورهای DNS</h2>
+  <input id="dns1" aria-label="DNS 1" placeholder="DNS 1">
+  <input id="dns2" aria-label="DNS 2" placeholder="DNS 2 (پشتیبان، اختیاری)">
+  <div class="row"><button class="chip" data-dns="1.1.1.1,1.0.0.1">Cloudflare</button><button class="chip" data-dns="8.8.8.8,8.8.4.4">Google</button><button class="chip" data-dns="9.9.9.9,149.112.112.112">Quad9</button><button class="chip" data-dns="94.140.14.14,94.140.15.15">AdGuard</button></div>
+ </div>
+</section>
+
+<section data-tab="data" hidden>
+ <div class="card hero">
+  <div><small>کل ترافیک</small><strong class="ltr" id="total"></strong><p class="dot">Download <bdi id="tDown"></bdi></p><p class="dot u">Upload <bdi id="tUp"></bdi></p></div>
+  <div class="donut" id="donut"><span id="pct">-</span></div>
+ </div>
+ <div class="grid two">
+  <div class="tile"><small>امروز</small><b class="ltr" id="today"></b></div>
+  <div class="tile" style="background:var(--plum)"><small>متصل</small><b class="ltr" id="session">0s</b></div>
+  <div class="tile" style="grid-column:1/-1"><small>آنلاین امروز</small><b class="ltr" id="online">0s</b></div>
+ </div>
+ <h3>لحظه‌ای</h3>
+ <div class="card"><div class="row between"><h2>سرعت</h2><span class="pill" id="busy">بیکار</span></div>
+  <div class="row between"><p class="dot">دانلود <bdi id="down2">0 KB/s</bdi></p><p class="dot u">آپلود <bdi id="up2">0 KB/s</bdi></p></div></div>
+ <h3>تاریخچه</h3>
+ <div class="card"><h2>مصرف</h2>
+  <div class="row"><button class="pill on" data-range="7">7 روز</button><button class="pill" data-range="30">30 روز</button></div>
+  <div class="row"><span class="dot">دانلود</span><span class="dot u">آپلود</span></div>
+  <div id="chart"></div><div class="days" id="labels"></div><p id="sum"></p>
+ </div>
+ <h3>فعالیت</h3>
+ <div class="card"><h2>لاگ</h2>
+  <div class="name" id="logText"></div>
+  <div class="row" id="logBtns" hidden><button class="pill" id="logClear">پاک کردن</button></div>
+ </div>
+</section>
+</main>
+<nav></nav>
+<div id="toast" role="status" hidden></div>
+
+<dialog id="sheet">
+ <div class="row between"><h1>مکان‌ها</h1><button data-close aria-label="بستن">✕</button></div>
+ <div class="row"><button class="pill" id="refresh">بازخوانی</button><button class="pill on" data-ping>تست پینگ</button></div>
+ <button class="auto" id="auto">خودکار (سریع‌ترین سرور)</button>
+ <ul id="places"></ul><p class="center" id="none">هنوز سروری نیست. روی بازخوانی بزنید.</p>
+</dialog>
+<dialog id="dlg"><h2>افزودن کانفیگ یا ساب</h2><textarea id="input" placeholder="vless://  vmess://  trojan://  ss://  https://"></textarea><button class="pill on" id="save">ذخیره</button> <button class="pill" data-close>بستن</button></dialog>
+<dialog id="pop"></dialog>
+<dialog id="ask"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg><h2 id="askTitle"></h2><p><span id="askCount"></span> <span>سرور حذف می‌شود و قابل برگشت نیست.</span></p><div><button class="pill" data-close>لغو</button><button class="pill" id="askOk">حذف</button></div></dialog>
+<dialog id="edit"><h2>ویرایش</h2><input id="eName" placeholder="نام"><textarea id="eLink" dir="ltr"></textarea><button class="pill on" id="eSave">ذخیره</button> <button class="pill" data-close>بستن</button></dialog>
+<dialog id="manual"><h2 id="mTitle"></h2><input id="mName" placeholder="نام"><input id="mHost" placeholder="آدرس سرور"><input id="mPort" inputmode="numeric" placeholder="پورت"><input id="mKey" placeholder="UUID / رمز / کلید"><input id="mExtra"><button class="pill on" id="mSave">ذخیره</button> <button class="pill" data-close>بستن</button></dialog>
+<dialog id="drawer" aria-label="منو">
+ <div class="brand"><div><small><span>نسخه</span> <bdi>4.0.0</bdi> <span>بتا</span></small></div></div>
+ <button class="item" data-open="settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.500-1-2 3.500L6.500 11a7.600 7.600 0 0 0 0 2l-2.100 1.600 2 3.500 2.500-1a7.600 7.600 0 0 0 1.700 1L11 21h4l.4-2.900a7.600 7.600 0 0 0 1.700-1l2.500 1 2-3.500zM13 15.500a3.500 3.500 0 1 1 0-7 3.500 3.500 0 0 1 0 7z" transform="translate(-1)"/></svg>تنظیمات</button>
+</dialog>
+<dialog id="settings"><div class="top"><button data-close aria-label="بازگشت"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-7-7 7 7 7"/></svg></button><h2>ظاهر</h2></div>
+ <h3>تم</h3><div class="box"><label class="opt"><input type="radio" name="theme" value="system">سیستم</label><label class="opt"><input type="radio" name="theme" value="light">روشن</label><label class="opt"><input type="radio" name="theme" value="dark">تیره</label></div>
+ <h3>زبان</h3><div class="box"><label class="opt"><input type="radio" name="lang" value="auto">خودکار</label><label class="opt"><input type="radio" name="lang" value="en">English</label><label class="opt"><input type="radio" name="lang" value="fa">فارسی</label></div>
+ <h3>رنگ</h3><div class="box"><button id="phone">رنگ‌های گوشی</button><div class="swatches" id="colors"></div>
+  <div class="hex"><input id="hexInput" maxlength="7" placeholder="هگز، مثل #2E7D32" aria-label="هگز"><button id="apply">اعمال</button></div></div>
+</dialog>
+
+
+<script>
+const $ = id => document.getElementById(id);
+const all = q => [...document.querySelectorAll(q)];
+const native = window.Android;   // Kotlin bridge (null in browser)
+let d = {servers:[], subs:[], selected:'auto', dns:['1.1.1.1',''], days:{}};
+try { Object.assign(d, JSON.parse(native?.load() || '{}')); } catch (e) {}
+delete d.sessions;
+const persist = () => native?.save(JSON.stringify(d));
+let state = 'off', mode = 'vpn', since = 0, range = 7, toastTimer;
+
+const say = t => {
+  $('toast').textContent = t;
+  (document.querySelector('dialog[open]') || document.body).append($('toast'));
+  $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 3000);
+};
+function el(tag, cls, text){ const e = document.createElement(tag); e.className = cls || ''; e.textContent = text ?? ''; return e; }
+
+const POWER = '<svg viewBox="0 0 24 24"><path d="M12 3v9M7.5 6.5a8 8 0 1 0 9 0"/></svg>';
+$('power').innerHTML = $('dnsPower').innerHTML = POWER;
+
+const TABS = [
+  ['vpn','VPN','','M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6zm-3 9 2 2 4-4'],
+  ['configs','کانفیگ','کانفیگ','M6 4h12a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 9h12a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM8 7.5h.01M8 16.5h.01'],
+  ['dns','DNS','DNS','M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'],
+  ['data','داده','داده','M4 19h16M7 15v-4m5 4V5m5 10V9']
+];
+document.querySelector('nav').innerHTML = TABS.map(t => `<button data-go="${t[0]}"><i><svg viewBox="0 0 24 24"><path d="${t[3]}"/></svg></i>${t[1]}</button>`).join('');
+function go(tab){
+  scrollTo(0, 0);
+  all('[data-tab]').forEach(e => e.hidden = e.dataset.tab !== tab);
+  all('[data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === tab));
+  $('title').textContent = TABS.find(t => t[0] === tab)[2];
+  document.body.classList.toggle('home', tab === 'vpn');
+  if (tab === 'data') stats();
+  window.onTheme?.();
+}
+
+/* configs */
+const b64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.trim().replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0)));
+function parse(link){
+  const m = link.match(/^(vless|vmess|trojan|ss|socks|httpproxy|wireguard|hysteria2|hy2):\/\//i);
+  if (!m) return null;
+  const type = m[1].toLowerCase();
+  let name = '';
+  try { name = type === 'vmess' ? JSON.parse(b64(link.slice(8))).ps : decodeURIComponent(link.split('#')[1] || ''); } catch (e) {}
+  return {id: Date.now().toString(36) + Math.random().toString(36).slice(2), type, link, name: name || 'سرور ' + type, ping: null};
+}
+function addSub(url){
+  if (!d.subs.includes(url)) { d.subs.push(url); persist(); }
+  if (native) { say('در حال دریافت ساب…'); native.fetchSub(url); }
+  else say('دریافت ساب فقط داخل برنامه اندروید کار می‌کند');
+}
+function importText(text, sub){
+  // a lone web address is a subscription, wherever it was pasted from
+  if (/^https?:\/\/\S+$/i.test(text.trim())) return addSub(text.trim());
+  if (!text.includes('://')) { try { text = b64(text.replace(/\s/g,'')); } catch (e) {} }
+  const lines = text.trim().split(/\s*\n\s*|\s+(?=[a-z0-9]+:\/\/)/i).filter(l => !/^(#|https?:)/i.test(l));
+  const have = new Map(d.servers.map(s => [s.link, s])), fresh = new Set();
+  let n = 0;
+  for (const line of lines) {
+    let s = have.get(line);
+    if (!s) {
+      s = parse(line);
+      if (!s) continue;
+      d.servers.push(s); have.set(line, s); n++;
+      if (sub) s.sub = sub;
+    } else if (sub) s.sub ||= sub;
+    fresh.add(line);
+  }
+  // an updated subscription replaces its old servers, so the list doesn't keep growing
+  if (sub && fresh.size) d.servers = d.servers.filter(s => s.sub !== sub || fresh.has(s.link));
+  if (!d.servers.some(s => s.id === d.selected)) d.selected = 'auto';
+  persist(); render();
+  say(n ? n + ' سرور اضافه شد' : 'سرور جدیدی پیدا نشد');
+}
+const chosen = () => d.selected === 'auto'
+  ? [...d.servers].sort((a, b) => (a.ping > 0 ? a.ping : 1e9) - (b.ping > 0 ? b.ping : 1e9))[0]
+  : d.servers.find(s => s.id === d.selected);
+
+function select(id){
+  d.selected = id; persist(); render(); $('sheet').close();
+  if (state !== 'off' && mode === 'vpn') connect();
+}
+function info(s){
+  try {
+    if (s.type === 'vmess') { const j = JSON.parse(b64(s.link.slice(8))); return {addr: j.add + ':' + j.port, net: j.net || 'tcp', sec: j.tls || 'none'}; }
+    let link = s.link;
+    if (s.type === 'ss' && !link.includes('@')) link = 'ss://' + b64(link.slice(5).split('#')[0]);
+    const rest = link.split('://')[1].split('#')[0], at = rest.slice(rest.lastIndexOf('@') + 1);
+    const q = new URLSearchParams(at.split('?')[1] || '');
+    return {addr: at.split(/[/?]/)[0], net: q.get('type') || 'tcp', sec: q.get('security') || 'none'};
+  } catch (e) { return {addr: '', net: '', sec: ''}; }
+}
+const tone = ms => ms == null ? '' : ms < 0 ? 'bad' : 'ok';
+// flags drawn as SVG (3:2), because emoji flags look different on every phone
+const bands = (c, vertical) => c.map((x, i) => vertical ? `<path fill="${x}" d="M${i*10} 0h10v20H${i*10}z"/>` : `<path fill="${x}" d="M0 ${i*20/c.length}h30v${20/c.length}H0z"/>`).join('');
+const cross = (bg, c) => `<path fill="${bg}" d="M0 0h30v20H0z"/><path stroke="${c}" stroke-width="4" d="M11 0v20M0 10h30"/>`;
+const FLAGS = {
+  DE: bands(['#111','#d32f2f','#ffce00']), NL: bands(['#d32f2f','#fff','#1e4da1']), FR: bands(['#1e4da1','#fff','#d32f2f'], true),
+  US: bands(Array.from({length:13}, (_, i) => i % 2 ? '#fff' : '#d32f2f')) + '<path fill="#1e4da1" d="M0 0h14v10.8H0z"/>',
+  GB: '<path fill="#1e4da1" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 30 20M30 0 0 20"/><path stroke="#d32f2f" stroke-width="1.5" d="m0 0 30 20M30 0 0 20"/><path stroke="#fff" stroke-width="6" d="M15 0v20M0 10h30"/><path stroke="#d32f2f" stroke-width="3.5" d="M15 0v20M0 10h30"/>',
+  TR: '<path fill="#d32f2f" d="M0 0h30v20H0z"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.5" cy="10" r="4" fill="#d32f2f"/><circle cx="18" cy="10" r="1.8" fill="#fff"/>',
+  CA: '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#d32f2f" d="M0 0h7v20H0zm23 0h7v20h-7zM15 3l1.500 3 2-1-.7 5 2.700-2 .5 2 2.500-.5-1.500 3 1 1-5 3 .5 2-2.500-.5V18h-1v-2l-2.500.5.5-2-5-3 1-1-1.500-3 2.500.5.5-2 2.700 2-.7-5 2 1z"/>',
+  IT: bands(['#008c45','#fff','#cd212a'], true), IE: bands(['#169b62','#fff','#ff883e'], true), BE: bands(['#111','#fdda24','#ef3340'], true), RO: bands(['#002b7f','#fcd116','#ce1126'], true),
+  AT: bands(['#ed2939','#fff','#ed2939']), RU: bands(['#fff','#0039a6','#d52b1e']), PL: bands(['#fff','#dc143c']), UA: bands(['#0057b7','#ffd700']),
+  ES: '<path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/>',
+  SE: cross('#006aa7','#fecc00'), DK: cross('#c8102e','#fff'), FI: cross('#fff','#003580'), NO: cross('#ba0c2f','#fff') + '<path stroke="#00205b" stroke-width="2" d="M11 0v20M0 10h30"/>',
+  CH: '<path fill="#d52b1e" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="3.5" d="M15 4v12M9 10h12"/>',
+  JP: '<path fill="#fff" d="M0 0h30v20H0z"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>',
+  AE: bands(['#00732f','#fff','#111']) + '<path fill="#f00" d="M0 0h8v20H0z"/>'
+};
+// country from the flag emoji, or from its name written in the config title
+const NAMES = {germany:'DE', 'آلمان':'DE', netherlands:'NL', 'هلند':'NL', france:'FR', 'فرانسه':'FR', 'united states':'US', usa:'US', 'آمریکا':'US', 'united kingdom':'GB', england:'GB', uk:'GB', 'انگلیس':'GB', turkey:'TR', 'ترکیه':'TR', canada:'CA', 'کانادا':'CA', italy:'IT', ireland:'IE', belgium:'BE', romania:'RO', austria:'AT', russia:'RU', poland:'PL', ukraine:'UA', spain:'ES', sweden:'SE', 'سوئد':'SE', denmark:'DK', finland:'FI', 'فنلاند':'FI', norway:'NO', switzerland:'CH', japan:'JP', 'ژاپن':'JP', uae:'AE', 'امارات':'AE'};
+function country(name){
+  const emoji = name.match(/\p{Regional_Indicator}{2}/u)?.[0] || '';
+  const word = Object.keys(NAMES).find(k => new RegExp(`(^|[^\\p{L}])${k}($|[^\\p{L}])`, 'iu').test(name));
+  return {emoji, code: emoji ? [...emoji].map(c => String.fromCharCode(c.codePointAt(0) - 127397)).join('') : NAMES[word] || ''};
+}
+const drawFlag = code => `<svg viewBox="0 0 30 20" preserveAspectRatio="none">${FLAGS[code]}</svg>`;
+const countries = new Intl.DisplayNames(['en'], {type:'region'});
+function mask(addr){
+  const host = addr.replace(/:\d+$/, '');
+  if (/^(\d+\.){3}\d+$/.test(host)) return '***.***.***.' + host.split('.')[3];
+  const parts = host.split('.');
+  return parts.length > 1 ? '***.' + parts.slice(-2).join('.') : host;
+}
+function place(li, pick, s){
+  const {emoji, code} = country(s.name);
+  const flag = el('i', 'fl', FLAGS[code] ? '' : emoji || '🌐');
+  if (FLAGS[code]) flag.innerHTML = drawFlag(code);
+  const text = el('span', 'who');
+  text.append(el('span', 'name', code ? (code === 'TR' ? 'Turkey' : countries.of(code)) : s.name), el('small', 'ltr', mask(info(s).addr)));
+  const ms = waiting.has(s.id) ? '…' : s.ping == null ? '' : s.ping < 0 ? 'Timeout' : s.ping + ' ms';
+  pick.append(flag, text);
+  if (ms) pick.append(el('span', 'chipms' + (s.ping < 0 ? ' bad' : ''), ms));
+  return li;
+}
+function item(s, inConfigs){
+  const li = el('li', (inConfigs ? 'cfg ' : '') + (s.id === d.selected ? 'sel' : '')), pick = el('button', 'pick');
+  const ping = waiting.has(s.id) ? '…' : s.ping == null ? '' : s.ping < 0 ? 'Timeout' : s.ping + ' ms';
+  pick.onclick = () => select(s.id);
+  li.append(pick);
+  if (!inConfigs) return place(li, pick, s);
+  const i = info(s), meta = el('small');
+  meta.append(el('span', 'tag', s.type.toUpperCase()), i.net + ' · ' + i.sec);
+  const {emoji, code} = country(s.name), name = el('span', 'name', FLAGS[code] && emoji ? s.name.replace(emoji, '').trim() : s.name);
+  if (FLAGS[code]) { const f = el('i', 'cflag'); f.innerHTML = drawFlag(code); name.prepend(f); }
+  pick.append(name, el('small', 'ltr', i.addr), meta);
+  const side = el('div', 'side'), acts = el('div');
+  const share = el('button'), more = el('button', '', '⋮');
+  share.ariaLabel = 'اشتراک‌گذاری'; more.ariaLabel = 'گزینه‌های سرور';
+  share.onclick = () => call('share', s.link);
+  more.onclick = () => serverMenu(s, more);
+  share.innerHTML = icon('share');
+  acts.append(more, share);
+  side.append(el('span', ping ? 'badge ms ' + tone(s.ping) : '', ping), acts);
+  li.append(side);
+  return li;
+}
+function call(name, ...args){
+  if (!native) return say('این گزینه فقط داخل برنامه اندروید کار می‌کند');
+  native[name](...args);
+}
+function copy(text){
+  if (native) { native.copy(text); return say('کپی شد'); }
+  navigator.clipboard?.writeText(text).then(() => say('کپی شد'), () => say('کپی نشد'));
+}
+function remove(match){
+  d.servers = d.servers.filter(s => !match(s));
+  if (!d.servers.some(s => s.id === d.selected)) d.selected = 'auto';
+  persist(); render();
+}
+const ICONS = {
+  sort: 'M3 18h6v-2H3zM3 6v2h18V6zm0 7h12v-2H3z',
+  refresh: 'M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z',
+  tune: 'M3 17v2h6v-2zM3 5v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm14 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z',
+  dedupe: 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z',
+  offline: 'M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z',
+  copy: 'M19 2h-4.2C14.4.8 13.3 0 12 0S9.6.8 9.2 2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 18H5V4h2v3h10V4h2z',
+  save: 'M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z',
+  restore: 'M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z',
+  image: 'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z',
+  file: 'M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm7 7V3.5L18.5 9z',
+  play: 'M8 5v14l11-7z',
+  edit: 'M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.33a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z',
+  send: 'M2 21l21-9L2 3v7l15 2-15 2z',
+  qr: 'M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm5 0h3v3h-3zm-5 5h3v3h-3zm5 0h3v3h-3z',
+  json: 'M4 4h10v2H6v10H4zm4 4h12v12H8zm2 2v8h8v-8z',
+  add: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4z',
+  up: 'M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z',
+  down: 'M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z',
+  top: 'M5 4h14v2H5zm7 4-6 6 1.4 1.4 3.6-3.6V21h2v-9.2l3.6 3.6L18 14z',
+  del: 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',
+  share: 'M18 16a3 3 0 0 0-2.2 1L8.9 12.9a3 3 0 0 0 0-1.8L15.8 7A3 3 0 1 0 15 5l.1.9-7 4.1a3 3 0 1 0 0 4l7 4.1-.1.9a3 3 0 1 0 3-3z'
+};
+const icon = name => `<svg viewBox="0 0 24 24"><path d="${ICONS[name]}"/></svg>`;
+function menu(items, anchor){
+  const pop = $('pop');
+  pop.classList.toggle('drop', !!anchor);
+  pop.replaceChildren(...items.map(([name, text, run]) => {
+    if (name === '-') return el('hr');
+    const b = el('button'), i = el('span', '', ICONS[name] ? '' : name);
+    if (ICONS[name]) i.innerHTML = icon(name);
+    b.append(i, text);
+    if (name === 'del' || name === 'offline') b.className = 'danger';
+    b.onclick = () => { pop.close(); run(); };
+    return b;
+  }));
+  pop.style.top = pop.style.left = '';
+  pop.showModal();
+  if (!anchor) return;
+  // open next to the pressed button, kept inside the screen
+  const r = anchor.getBoundingClientRect();
+  pop.style.left = Math.max(12, Math.min(r.left, innerWidth - pop.offsetWidth - 12)) + 'px';
+  pop.style.top = Math.max(12, Math.min(r.bottom, innerHeight - pop.offsetHeight - 12)) + 'px';
+}
+// our own confirm box: the WebView one shows "file://" as its title
+function ask(title, count, run){
+  $('askTitle').textContent = title;
+  $('askCount').textContent = count;
+  $('askOk').onclick = () => { $('ask').close(); run(); };
+  $('ask').showModal();
+}
+function move(s, to){
+  const from = d.servers.indexOf(s);
+  to = Math.max(0, Math.min(d.servers.length - 1, to));
+  d.servers.splice(to, 0, ...d.servers.splice(from, 1));
+  persist(); render();
+}
+function copyJson(s){
+  try { copy(JSON.stringify(JSON.parse(toXray(s.link)), null, 2)); } catch (e) { say(e.message); }
+}
+function duplicate(s){
+  d.servers.splice(d.servers.indexOf(s) + 1, 0, {...s, id: parse(s.link).id, ping: null});
+  persist(); render();
+}
+function edit(s){
+  $('eName').value = s.name; $('eLink').value = s.link;
+  $('eSave').onclick = () => {
+    const link = $('eLink').value.trim(), next = parse(link);
+    if (!next) return say('لینک درست نیست');
+    try { toXray(link); } catch (e) { return say(e.message); }
+    if (link !== s.link) delete s.sub;
+    Object.assign(s, {link, type: next.type, name: $('eName').value.trim() || next.name, ping: link === s.link ? s.ping : null});
+    persist(); render(); $('edit').close();
+  };
+  $('edit').showModal();
+}
+function serverMenu(s, anchor){
+  const at = d.servers.indexOf(s);
+  menu([
+    ['play', 'تست', () => ping(s)],
+    ['edit', 'ویرایش', () => edit(s)],
+    ['send', 'کپی لینک', () => copy(s.link)],
+    ['qr', 'کد QR', () => call('showQr', s.link)],
+    ['json', 'کپی JSON کامل', () => copyJson(s)],
+    ['add', 'کپی کانفیگ', () => duplicate(s)],
+    ['up', 'یک ردیف بالا', () => move(s, at - 1)],
+    ['down', 'یک ردیف پایین', () => move(s, at + 1)],
+    ['top', 'انتقال به بالا', () => move(s, 0)],
+    ['del', 'حذف', () => remove(x => x.id === s.id)]
+  ], anchor);
+}
+const waiting = new Set();
+let total = 0, pingTimer;
+function progress(){
+  all('[data-ping]').forEach(b => { b.disabled = waiting.size > 0; b.textContent = waiting.size ? `در حال تست ${total - waiting.size}/${total}` : 'تست پینگ'; });
+}
+function pingAll(){
+  if (!isOnline()) return say('اتصال اینترنت وجود ندارد');
+  if (!d.servers.length) return say('سروری نیست');
+  if (!native) return say('این گزینه فقط داخل برنامه اندروید کار می‌کند');
+  if (waiting.size) return say('تست در حال انجام است');
+  d.servers.forEach(s => { s.ping = null; waiting.add(s.id); });
+  total = waiting.size; progress(); render();
+  // unlock the button even if the core never answers for some server
+  pingTimer = setTimeout(() => { waiting.clear(); progress(); render(); }, 15000 + total * 3000);
+  [...d.servers].forEach(ping);
+}
+function updateSubs(){
+  if (!d.subs.length) return say('اول لینک اشتراک اضافه کنید');
+  d.subs.forEach(u => call('fetchSub', u));
+}
+function subsMenu(){
+  if (!d.subs.length) return say('اشتراکی ثبت نشده');
+  menu(d.subs.map(u => ['del', 'حذف ' + u.split('/')[2], () => { d.subs = d.subs.filter(x => x !== u); persist(); say('اشتراک حذف شد'); }]));
+}
+function manual(type, label, extra){
+  $('mTitle').textContent = 'افزودن ' + label;
+  all('#manual input').forEach(i => i.value = '');
+  $('mExtra').hidden = !extra; $('mExtra').placeholder = extra || '';
+  $('mSave').onclick = () => {
+    const [name, host, port, k, x] = ['mName','mHost','mPort','mKey','mExtra'].map(i => $(i).value.trim());
+    if (!host || !(+port > 0 && +port < 65536)) return say('آدرس یا پورت درست نیست');
+    const enc = encodeURIComponent, tail = '#' + enc(name || label), at = host + ':' + port;
+    let link = `${type}://${enc(k)}@${at}${tail}`;
+    if (type === 'vmess') link = 'vmess://' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({v:'2', ps:name || label, add:host, port, id:k, aid:'0', net:'tcp'}))));
+    if (type === 'ss') link = `ss://${btoa(x + ':' + k)}@${at}${tail}`;
+    if (type === 'socks' || type === 'httpproxy') link = `${type}://${x ? enc(x) + ':' + enc(k) + '@' : ''}${at}${tail}`;
+    if (type === 'wireguard') link = `wireguard://${enc(k)}@${at}?publickey=${enc(x)}${tail}`;
+    $('manual').close(); importText(link);
+  };
+  $('manual').showModal();
+}
+$('plus').onclick = () => menu([
+  ['qr', 'وارد کردن از QR', () => call('scanQr')],
+  ['image', 'وارد کردن QR از عکس', () => call('qrFromImage')],
+  ['copy', 'وارد کردن از کلیپ‌بورد', () => call('paste')],
+  ['file', 'وارد کردن از فایل', () => call('importFile')],
+  ...[['vmess','VMess'],['vless','VLESS'],['ss','Shadowsocks','روش رمزنگاری'],['socks','SOCKS','نام کاربری (اختیاری)'],['httpproxy','HTTP','نام کاربری (اختیاری)'],['trojan','Trojan'],['wireguard','WireGuard','کلید عمومی سرور'],['hysteria2','Hysteria2']]
+    .map(([t, l, x]) => ['add', `افزودن [${l}]`, () => manual(t, l, x)]),
+  ['edit', 'چسباندن لینک', () => $('dlg').showModal()]
+]);
+$('more').onclick = () => menu([
+  ['play', 'تست همه', pingAll],
+  ['sort', 'مرتب‌سازی بر اساس پینگ', () => { const p = s => s.ping > 0 ? s.ping : 1e9; d.servers.sort((a, b) => p(a) - p(b)); persist(); render(); }],
+  ['-'],
+  ['refresh', 'آپدیت اشتراک‌ها', updateSubs],
+  ['tune', 'تنظیمات اشتراک', subsMenu],
+  ['-'],
+  ['dedupe', 'حذف تکراری‌ها', () => { const seen = new Set(); remove(s => { const k = s.link.split('#')[0]; const dup = seen.has(k); seen.add(k); return dup; }); }],
+  ['offline', 'حذف نرسا', () => {
+    const n = d.servers.filter(s => s.ping < 0).length;
+    n ? ask('حذف سرورهای نرسا؟', n, () => remove(s => s.ping < 0)) : say('سرور نرسایی نیست');
+  }],
+  ['-'],
+  ['copy', 'کپی همه به کلیپ‌بورد', () => copy(d.servers.map(s => s.link).join('\n'))],
+  ['save', 'پشتیبان‌گیری در فایل', () => call('backup', JSON.stringify(d))],
+  ['restore', 'بازیابی از فایل', () => call('restore')],
+  ['-'],
+  ['del', 'حذف همه', () => d.servers.length ? ask('همه کانفیگ‌ها حذف شوند؟', d.servers.length, () => remove(() => true)) : say('سروری نیست')]
+]);
+window.onRestore = text => {
+  try {
+    const x = JSON.parse(text);
+    if (!Array.isArray(x.servers)) throw 0;
+    Object.assign(d, x); persist(); render(); say('بازیابی شد');
+  } catch (e) { say('فایل پشتیبان معتبر نیست'); }
+};
+window.onImport = importText;
+const SHOWN = 200;
+let drawTimer;
+const renderSoon = () => drawTimer ||= setTimeout(() => { drawTimer = 0; persist(); render(); }, 500);
+function render(){
+  const q = $('q').value.trim().toLowerCase();
+  const found = d.servers.filter(s => s.name.toLowerCase().includes(q));
+  const more = n => n > SHOWN ? [el('li', '', `${n - SHOWN} سرور دیگر — با جستجو یا مرتب‌سازی پینگ پیدا کنید`)] : [];
+  $('list').replaceChildren(...found.slice(0, SHOWN).map(s => item(s, true)), ...more(found.length));
+  $('places').replaceChildren(...d.servers.slice(0, SHOWN).map(s => item(s)), ...more(d.servers.length));
+  $('group').textContent = `Default (${d.servers.length})`;
+  $('empty').hidden = $('none').hidden = d.servers.length > 0;
+  $('auto').classList.toggle('sel', d.selected === 'auto');
+  const c = chosen(), name = c?.name || 'خودکار', {emoji: flag, code} = country(c?.name || '');
+  if (FLAGS[code]) $('flag').innerHTML = drawFlag(code); else $('flag').textContent = flag || '🌐';
+  $('curName').textContent = d.selected === 'auto' && state === 'off' ? 'خودکار' : name.replace(flag, '').trim();
+  $('ping').textContent = c?.ping > 0 ? c.ping + ' ms' : '-';
+  $('fab').textContent = state === 'off' ? '▶' : '■';
+}
+$('q').oninput = render;
+$('find').onclick = () => { $('q').hidden = !$('q').hidden; $('q').value = ''; render(); $('q').focus(); };
+$('fab').onclick = () => $('power').onclick();
+$('strip').onclick = () => { const c = chosen(); c ? ping(c) : say('سروری نیست'); };
+
+/* share link -> Xray config */
+function outbound(link){
+  const scheme = link.split('://')[0].toLowerCase();
+  let type = scheme, host, port, user = '', q = new URLSearchParams();
+  if (scheme === 'vmess') {
+    const j = JSON.parse(b64(link.slice(8)));
+    host = j.add; port = j.port; user = j.id;
+    q = new URLSearchParams({type: j.net || 'tcp', security: j.tls || 'none', host: j.host || '', path: j.path || '', sni: j.sni || '', alpn: j.alpn || '', fp: j.fp || '', headerType: j.type || '', serviceName: j.path || '', scy: j.scy || 'auto', aid: j.aid || 0});
+  } else {
+    let body = link.slice(scheme.length + 3).split('#')[0];
+    if (scheme === 'ss' && !body.includes('@')) body = b64(body);
+    const at = body.lastIndexOf('@');
+    if (at >= 0) { user = body.slice(0, at); body = body.slice(at + 1); }
+    const qi = body.indexOf('?');
+    if (qi >= 0) { q = new URLSearchParams(body.slice(qi + 1)); body = body.slice(0, qi); }
+    const m = body.replace(/\/.*$/, '').match(/^(\[.*\]|[^:]+):(\d+)$/);
+    if (!m) throw new Error('آدرس سرور درست نیست');
+    host = m[1].replace(/^\[|\]$/g, ''); port = m[2];
+    user = decodeURIComponent(user);
+  }
+  port = +port;
+  const pair = () => { const i = user.indexOf(':'); return [user.slice(0, i), user.slice(i + 1)]; };
+  let protocol = type, settings;
+  if (type === 'vless') settings = {address:host, port, id:user, encryption:q.get('encryption') || 'none', flow:q.get('flow') || ''};
+  else if (type === 'vmess') settings = {address:host, port, id:user, security:q.get('scy') || 'auto'};
+  else if (type === 'trojan') settings = {address:host, port, password:user};
+  else if (type === 'ss') {
+    if (q.get('plugin')) throw new Error('پلاگین Shadowsocks پشتیبانی نمی‌شود');
+    if (!user.includes(':')) user = b64(user);
+    const [method, password] = pair();
+    protocol = 'shadowsocks'; settings = {address:host, port, method, password};
+  } else if (type === 'socks' || type === 'httpproxy') {
+    if (user && !user.includes(':')) user = b64(user);
+    const server = {address:host, port};
+    if (user) { const [u, pass] = pair(); Object.assign(server, {user:u, pass}); }
+    protocol = type === 'socks' ? 'socks' : 'http'; settings = server;
+  } else if (type === 'wireguard') {
+    return {tag:'proxy', protocol, settings:{secretKey:user, address:(q.get('address') || '172.16.0.2/32').split(','), mtu:+q.get('mtu') || 1420,
+      peers:[{publicKey:q.get('publickey'), endpoint:(host.includes(':') ? `[${host}]` : host) + ':' + port}]}};
+  } else throw new Error('این پروتکل هنوز پشتیبانی نمی‌شود');
+
+  let network = q.get('type') || 'tcp';
+  if (network === 'raw') network = 'tcp';
+  if (network === 'splithttp') network = 'xhttp';
+  const security = q.get('security') || (type === 'trojan' ? 'tls' : 'none');
+  const stream = {network, security}, path = q.get('path') || '/', h = q.get('host') || '';
+  if (network === 'ws') stream.wsSettings = {path, host:h};
+  else if (network === 'httpupgrade') stream.httpupgradeSettings = {path, host:h};
+  else if (network === 'grpc') stream.grpcSettings = {serviceName:q.get('serviceName') || '', authority:q.get('authority') || '', multiMode:q.get('mode') === 'multi'};
+  else if (network === 'xhttp') {
+    stream.xhttpSettings = {path, host:h, mode:q.get('mode') || 'auto'};
+    if (q.get('extra')) stream.xhttpSettings.extra = JSON.parse(q.get('extra'));
+  } else if (network === 'tcp') {
+    if (q.get('headerType') === 'http') stream.tcpSettings = {header:{type:'http', request:{path:path.split(','), headers:{Host:h.split(',')}}}};
+  } else throw new Error('نوع انتقال ' + network + ' پشتیبانی نمی‌شود');
+  const serverName = q.get('sni') || h.split(',')[0] || host, fingerprint = q.get('fp') || 'chrome';
+  if (security === 'tls') {
+    stream.tlsSettings = {serverName, fingerprint};
+    if (q.get('alpn')) stream.tlsSettings.alpn = q.get('alpn').split(',');
+  }
+  if (security === 'reality') stream.realitySettings = {serverName, fingerprint, publicKey:q.get('pbk'), shortId:q.get('sid') || '', spiderX:q.get('spx') || ''};
+  return {tag:'proxy', protocol, settings, streamSettings:stream};
+}
+function toXray(link, tunnel){
+  const config = {log:{loglevel:'warning'}, inbounds:[], outbounds:[outbound(link)]};
+  if (tunnel) {
+    config.inbounds.push({tag:'tun', protocol:'tun', settings:{name:'xray0', MTU:1500}, sniffing:{enabled:true, destOverride:['http','tls','quic']}});
+    config.stats = {};
+    config.policy = {system:{statsOutboundUplink:true, statsOutboundDownlink:true}};
+  }
+  return JSON.stringify(config);
+}
+function ping(s){
+  let config;
+  try { config = toXray(s.link); } catch (e) { return window.onPing(s.id, -1); }
+  call('ping', s.id, config);
+}
+
+/* stats */
+const size = n => n >= 1e9 ? (n/1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n/1e6).toFixed(1) + ' MB' : n >= 1e3 ? Math.round(n/1e3) + ' KB' : n + ' B';
+const dur = s => s < 60 ? s + 's' : s < 3600 ? Math.floor(s/60) + 'm' : (s/3600).toFixed(1) + 'h';
+const key = x => x.toLocaleDateString('en-CA');
+const today = () => d.days[key(new Date())] ||= {down:0, up:0, sec:0};
+function stats(){
+  const v = Object.values(d.days), down = v.reduce((a, x) => a + x.down, 0), up = v.reduce((a, x) => a + x.up, 0), t = today();
+  $('total').textContent = size(down + up); $('tDown').textContent = size(down); $('tUp').textContent = size(up);
+  const p = down + up ? Math.round(down / (down + up) * 100) : 0;
+  $('donut').classList.toggle('has', down + up > 0); $('donut').style.setProperty('--p', p);
+  $('pct').textContent = down + up ? p + '%' : '-';
+  $('today').textContent = size(t.down + t.up); $('online').textContent = dur(t.sec);
+  $('session').textContent = dur(since ? Math.floor((Date.now() - since) / 1000) : 0);
+  const list = [...Array(range)].map((_, i) => { const x = new Date(); x.setDate(x.getDate() - range + 1 + i); return {x, ...(d.days[key(x)] || {down:0, up:0})}; });
+  const max = Math.max(1, ...list.flatMap(x => [x.down, x.up]));
+  $('chart').replaceChildren(...list.map(x => {
+    const col = el('div', 'col');
+    for (const n of [x.down, x.up]) { const bar = el('i'); bar.style.height = n / max * 160 + 'px'; col.append(bar); }
+    return col;
+  }));
+  $('labels').replaceChildren(...(range === 7 ? list.map(x => el('span', '', x.x.toLocaleDateString(english() ? 'en-US' : 'fa-IR', {weekday:'long'}))) : []));
+  $('sum').textContent = `مجموع ${range} روز اخیر: \u2066${size(list.reduce((a, x) => a + x.down + x.up, 0))}\u2069`;
+}
+const speed = (down, up) => {
+  $('down').textContent = $('down2').textContent = size(down) + '/s';
+  $('up').textContent = $('up2').textContent = size(up) + '/s';
+  $('busy').textContent = down + up ? 'فعال' : 'بیکار';
+};
+
+/* called from Kotlin */
+window.onState = (s, msg) => {
+  state = s;
+  if (s === 'connected') since ||= Date.now();
+  else since = 0;
+  if (s !== 'connected') { $('timer').textContent = '00:00:00'; speed(0, 0); }
+  const vpn = mode === 'vpn' && s !== 'off';
+  document.body.classList.toggle('connected', vpn && s === 'connected');
+  document.body.classList.toggle('connecting', vpn && s === 'connecting');
+  const text = {off:'متصل نیستید', connecting:'در حال اتصال…', connected:'متصل'}[s];
+  $('state').textContent = vpn ? text : 'متصل نیستید';
+  $('dnsState').textContent = mode === 'dns' ? text : 'متصل نیستید';
+  $('dnsPower').style.background = mode === 'dns' && s === 'connected' ? 'var(--pink)' : '';
+  $('power').innerHTML = vpn && s === 'connecting' ? '<span class="blob"></span>' : POWER;
+  $('strip').textContent = {off:'متصل نیستید — برای تست بزنید', connecting:'در حال اتصال…', connected:'متصل — برای تست بزنید'}[s];
+  window.onTheme?.();
+  if (msg) say(msg);
+  render();
+};
+// Android owns the real state; this also restores it after the app is reopened
+window.onSync = (s, msg, start, m) => {
+  mode = m;
+  if (s === 'connected') since = start;
+  onState(s, msg);
+};
+window.onPing = (id, ms) => { if (waiting.delete(id)) { if (!waiting.size) clearTimeout(pingTimer); progress(); } const s = d.servers.find(x => x.id === id); if (s) { s.ping = ms; renderSoon(); $('strip').textContent = 'نتیجه‌ی تست: ' + (ms < 0 ? 'Timeout' : ms + ' ms'); } };
+window.onSub = (text, url) => text ? importText(text, url) : say('دریافت ساب ناموفق بود');
+window.onStats = (down, up) => { const t = today(); t.down += down; t.up += up; speed(down, up); persist(); };
+
+/* actions */
+function dnsValues(){
+  const v = [$('dns1').value.trim(), $('dns2').value.trim()];
+  const ok = x => /^(\d{1,3}\.){3}\d{1,3}$/.test(x) && x.split('.').every(n => n <= 255);
+  if (!ok(v[0]) || (v[1] && !ok(v[1]))) return null;
+  d.dns = v; persist();
+  return v.filter(Boolean).join(',');
+}
+const OFFLINE = 'اتصال اینترنت وجود ندارد';
+const isOnline = () => native?.online ? native.online() : navigator.onLine;
+window.onNet = online => { if (!online) say(OFFLINE); };
+addEventListener('offline', () => onNet(false));
+$('power').onclick = () => {
+  if (state === 'off' && !isOnline()) return say(OFFLINE);
+  if (state !== 'off') return native?.disconnect();
+  connect();
+};
+function connect(){
+  const s = chosen();
+  if (!s) return say('سروری در دسترس نیست');
+  if (!native) return say('اتصال فقط داخل برنامه اندروید کار می‌کند');
+  let config;
+  try { config = toXray(s.link, true); } catch (e) { config = '!' + e.message; }
+  mode = 'vpn'; onState('connecting');
+  native.note?.('Connecting to ' + (countries.of(country(s.name).code || 'ZZ') === 'Unknown Region' ? s.name : countries.of(country(s.name).code)));
+  native.connect(config, dnsValues() || d.dns.filter(Boolean).join(','));
+}
+$('dnsPower').onclick = () => {
+  if (state !== 'off') return native?.disconnect();
+  const v = dnsValues();
+  if (!v) return say('آدرس DNS درست نیست');
+  if (!native) return say('اتصال فقط داخل برنامه اندروید کار می‌کند');
+  mode = 'dns'; onState('connecting'); native.connectDns(v);
+};
+function mark(){ all('[data-dns]').forEach(b => b.classList.toggle('on', b.dataset.dns.split(',')[0] === $('dns1').value)); }
+$('dns1').value = d.dns[0]; $('dns2').value = d.dns[1]; mark(); $('dns1').oninput = mark;
+all('[data-dns]').forEach(b => b.onclick = () => { [$('dns1').value, $('dns2').value] = b.dataset.dns.split(','); mark(); });
+all('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+all('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+all('[data-ping]').forEach(b => b.onclick = pingAll);
+all('[data-range]').forEach(b => b.onclick = () => { range = +b.dataset.range; all('[data-range]').forEach(x => x.classList.toggle('on', x === b)); stats(); });
+$('menu').onclick = () => $('drawer').showModal();
+const faDigits = text => text.replace(/\d/g, n => '۰۱۲۳۴۵۶۷۸۹'[n]);
+const showLogs = () => {
+  if (document.querySelector('[data-tab=data]').hidden) return;
+  // newest first; raw core output below the separator is not an event
+  const rows = (native?.logs?.() || '').split('\n--- Xray ---')[0].split('\n')
+    .map(l => l.match(/^(\d\d:\d\d:\d\d)  (.*)$/)).filter(Boolean).reverse().slice(0, 60);
+  const key = rows.map(r => r[0]).join('\n') || 'empty';
+  if ($('logText').dataset.key === key) return;
+  $('logText').dataset.key = key;
+  $('logText').replaceChildren(...rows.map(([, time, text]) => {
+    const tone = /failed|Error|timed out|Invalid|revoked/.test(text) ? 'err' : /^(Connected|Server replied|Ping:)/.test(text) ? 'good' : '';
+    const row = el('div', 'logrow ' + tone), msg = el('span', '', text);
+    msg.dir = 'auto';
+    row.append(el('i'), el('small', '', faDigits(time)), msg);
+    return row;
+  }));
+  if (!rows.length) $('logText').append(el('p', 'nolog', t('هنوز چیزی ثبت نشده.')));
+  $('logBtns').hidden = !rows.length;
+};
+setInterval(showLogs, 1000);
+document.querySelector('[data-go=data]').addEventListener('click', showLogs);
+$('logClear').onclick = () => { native?.clearLogs?.(); showLogs(); };
+$('drawer').onclick = e => e.target === $('drawer') && (r => e.clientX < r.left || e.clientX > r.right)($('drawer').getBoundingClientRect()) && $('drawer').close();
+all('[data-open]').forEach(b => b.onclick = () => { $('drawer').close(); $(b.dataset.open).showModal(); $(b.dataset.open).scrollTop = 0; bars(); });
+$('current').onclick = () => $('sheet').showModal();
+// the tab bar stays visible under the sheet, so a tap on it should switch tabs
+$('sheet').onclick = e => {
+  if (e.target !== $('sheet') || e.clientY < $('sheet').getBoundingClientRect().bottom) return;
+  $('sheet').close();
+  document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-go]')?.click();
+};
+$('auto').onclick = () => select('auto');
+$('refresh').onclick = updateSubs;
+$('save').onclick = () => {
+  const text = $('input').value.trim();
+  if (!text) return;
+  $('input').value = ''; $('dlg').close();
+  importText(text);
+};
+setInterval(() => {
+  if (!since) return;
+  if (mode === 'vpn') $('timer').textContent = new Date(Date.now() - since).toISOString().slice(11, 19);
+  today().sec++; persist();
+  if (!document.querySelector('[data-tab=data]').hidden) stats();
+}, 1000);
+/* appearance: theme, language, color */
+const COLORS = ['#6750a4','#1e88e5','#00897b','#43a047','#f9a825','#ef6c00','#e53935','#d81b60','#8e24aa','#3949ab','#00acc1','#6d4c41'];
+const root = document.documentElement;
+function hsl(hex){
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), c = max - min, l = (max + min) / 2;
+  const h = !c ? 0 : max === r ? ((g - b) / c + 6) % 6 : max === g ? (b - r) / c + 2 : (r - g) / c + 4;
+  return {h: Math.round(h * 60), k: c ? Math.min(1, c / (1 - Math.abs(2 * l - 1)) / .7) : 0};
+}
+const systemDark = () => native?.systemDark ? native.systemDark() : matchMedia('(prefers-color-scheme: dark)').matches;
+function appearance(){
+  const fromPhone = d.phone ? native?.phoneColor?.() : '';
+  const {h, k} = hsl(fromPhone || d.color || '#00acc1');
+  root.style.setProperty('--h', h); root.style.setProperty('--k', k);
+  root.dataset.theme = d.theme === 'light' || d.theme === 'dark' ? d.theme : systemDark() ? 'dark' : 'light';
+  all('#colors button').forEach(b => b.setAttribute('aria-pressed', !d.phone && b.dataset.c === (d.color || '#00acc1')));
+  $('phone').setAttribute('aria-pressed', !!d.phone);
+  all('[name=theme]').forEach(i => i.checked = i.value === (d.theme || 'system'));
+  all('[name=lang]').forEach(i => i.checked = i.value === (d.lang || 'fa'));
+  bars();
+}
+// keep the Android status and navigation bars in the same color as the page
+function bars(){
+  const probe = el('i'); document.body.append(probe);
+  const read = name => { probe.style.color = `var(${name})`; return '#' + getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(n => Math.round(n).toString(16).padStart(2, '0')).join(''); };
+  // --top is redefined on body while connected, and the probe inherits it
+  const home = document.body.classList.contains('home') && !$('settings').open;
+  native?.bars?.(read(home ? '--top' : '--bg'), read($('settings').open ? '--bg' : '--low'));
+  probe.remove();
+}
+window.onTheme = () => bars();
+window.onSystemTheme = appearance;
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', appearance);
+// Android back button: close the open page or sheet before leaving the app
+window.onBack = () => { const open = all('dialog[open]').pop(); if (!open) return false; open.close(); return true; };
+$('colors').replaceChildren(...COLORS.map(c => {
+  const b = el('button'); b.dataset.c = c; b.ariaLabel = c; b.style.background = c;
+  b.onclick = () => { d.color = c; d.phone = false; persist(); appearance(); };
+  return b;
+}));
+$('phone').onclick = () => {
+  if (!native?.phoneColor?.()) return say('رنگ گوشی روی این دستگاه در دسترس نیست');
+  d.phone = true; persist(); appearance();
+};
+$('apply').onclick = () => {
+  const v = $('hexInput').value.trim().replace(/^#?/, '#').toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(v)) return say('کد رنگ درست نیست');
+  d.color = v; d.phone = false; persist(); appearance();
+};
+all('[name=theme]').forEach(i => i.onchange = () => { d.theme = i.value; persist(); appearance(); });
+all('[name=lang]').forEach(i => i.onchange = () => { d.lang = i.value; persist(); language(); appearance(); });
+$('settings').addEventListener('close', bars);
+
+/* English: the page is written in Persian and translated as text appears */
+const EN = {"حذف سرورهای نرسا؟":"Delete unreachable servers?","سرور نرسایی نیست":"No unreachable servers","سرور حذف می‌شود و قابل برگشت نیست.":"servers will be deleted. This can't be undone.","لغو":"Cancel","تست":"Test","ویرایش":"Edit","کد QR":"QR code","کپی JSON کامل":"Copy full JSON","کپی کانفیگ":"Duplicate","یک ردیف بالا":"Move up","یک ردیف پایین":"Move down","انتقال به بالا":"Move to top","لینک درست نیست":"Invalid link","متصل نیستید":"Not connected","متصل":"Connected","در حال اتصال…":"Connecting…","دانلود":"Download","آپلود":"Upload","پینگ":"Ping","برای تغییر مکان بزنید":"Tap to change location","کانفیگ":"Config","داده":"Data","منو":"Menu","اتصال":"Connect","افزودن":"Add","جستجو":"Search","گزینه‌ها":"Options","هنوز کانفیگی نیست.":"No configs yet.","متصل نیستید — برای تست بزنید":"Not connected — tap to test","متصل — برای تست بزنید":"Connected — tap to test","اتصال DNS":"Connect DNS","هر سرور DNS را وارد کنید و وصل شوید":"Enter any DNS server and connect","سرورهای DNS":"DNS servers","DNS 2 (پشتیبان، اختیاری)":"DNS 2 (backup, optional)","کل ترافیک":"Total traffic","امروز":"Today","آنلاین امروز":"Online today","لحظه‌ای":"Live","سرعت":"Speed","بیکار":"Idle","فعال":"Active","تاریخچه":"History","مصرف":"Usage","مکان‌ها":"Locations","بستن":"Close","بازخوانی":"Refresh","تست پینگ":"Ping test","خودکار (سریع‌ترین سرور)":"Automatic (fastest server)","خودکار":"Automatic","هنوز سروری نیست. روی بازخوانی بزنید.":"No servers yet. Tap Refresh.","افزودن کانفیگ یا ساب":"Add config or subscription","ذخیره":"Save","نام":"Name","آدرس سرور":"Server address","پورت":"Port","UUID / رمز / کلید":"UUID / password / key","روش رمزنگاری":"Encryption method","نام کاربری (اختیاری)":"Username (optional)","کلید عمومی سرور":"Server public key","نسخه":"Version","بتا":"beta","تنظیمات":"Settings","بازگشت":"Back","ظاهر":"Appearance","تم":"Theme","سیستم":"System","روشن":"Light","تیره":"Dark","زبان":"Language","رنگ":"Color","رنگ‌های گوشی":"Use phone colors","هگز، مثل #2E7D32":"Hex, e.g. #2E7D32","هگز":"Hex","اعمال":"Apply","رنگ گوشی روی این دستگاه در دسترس نیست":"Phone colors are not available on this device","کد رنگ درست نیست":"Invalid color code","وارد کردن از QR":"Import from QR","وارد کردن QR از عکس":"Import QR from image","وارد کردن از کلیپ‌بورد":"Import from clipboard","وارد کردن از فایل":"Import from file","چسباندن لینک":"Paste link","تست همه":"Test all","مرتب‌سازی بر اساس پینگ":"Sort by ping","آپدیت اشتراک‌ها":"Update subscriptions","تنظیمات اشتراک":"Subscription settings","حذف تکراری‌ها":"Remove duplicates","حذف نرسا":"Remove unreachable","کپی همه به کلیپ‌بورد":"Copy all to clipboard","پشتیبان‌گیری در فایل":"Back up to file","بازیابی از فایل":"Restore from file","حذف همه":"Delete all","همه کانفیگ‌ها حذف شوند؟":"Delete all configs?","کپی لینک":"Copy link","حذف":"Delete","اشتراک‌گذاری":"Share","گزینه‌های سرور":"Server options","فعالیت":"Activity","لاگ":"Log","هنوز چیزی ثبت نشده.":"Nothing logged yet.","کپی":"Copy","پاک کردن":"Clear","سروری نیست":"No servers","اتصال اینترنت وجود ندارد":"No internet connection","سرور جدیدی پیدا نشد":"No new servers found","این گزینه فقط داخل برنامه اندروید کار می‌کند":"This works only inside the Android app","کپی شد":"Copied","کپی نشد":"Copy failed","اول لینک اشتراک اضافه کنید":"Add a subscription link first","اشتراکی ثبت نشده":"No subscriptions","اشتراک حذف شد":"Subscription deleted","آدرس یا پورت درست نیست":"Invalid address or port","تست در حال انجام است":"A test is already running","سروری در دسترس نیست":"No server available","اتصال فقط داخل برنامه اندروید کار می‌کند":"Connecting works only inside the Android app","آدرس DNS درست نیست":"Invalid DNS address","در حال دریافت ساب…":"Fetching subscription…","دریافت ساب فقط داخل برنامه اندروید کار می‌کند":"Subscriptions work only inside the Android app","دریافت ساب ناموفق بود":"Could not fetch subscription","بازیابی شد":"Restored","فایل پشتیبان معتبر نیست":"Invalid backup file","پشتیبان ذخیره شد":"Backup saved","خواندن یا نوشتن فایل ناموفق بود":"Could not read or write the file","کلیپ‌بورد خالی است":"Clipboard is empty","مجوز VPN داده نشد":"VPN permission denied","مجوز VPN داده نشده":"VPN permission denied","آدرس سرور درست نیست":"Invalid server address","پلاگین Shadowsocks پشتیبانی نمی‌شود":"Shadowsocks plugins are not supported","این پروتکل هنوز پشتیبانی نمی‌شود":"This protocol is not supported yet"};
+const PATTERNS = [
+  [/^در حال تست (.+)$/, 'Testing $1'], [/^(\d+) سرور اضافه شد$/, '$1 servers added'], [/^نتیجه‌ی تست: (.+)$/, 'Test result: $1'],
+  [/^مجموع (\d+) روز اخیر: (.+)$/, 'Total of last $1 days: $2'], [/^حذف (.+)$/, 'Delete $1'], [/^افزودن (.+)$/, 'Add $1'],
+  [/^سرور (\w+)$/, '$1 server'], [/^اتصال ناموفق بود: (.*)$/, 'Connection failed: $1'], [/^نوع انتقال (.+) پشتیبانی نمی‌شود$/, 'Transport $1 is not supported'],
+  [/^(\d+) روز$/, '$1 days'], [/^(.+)، مدت (.+)$/, '$1, $2']
+];
+const english = () => d.lang === 'en' || (d.lang === 'auto' && !/^fa/i.test(navigator.language));
+function t(text){
+  const key = text.trim();
+  if (!english() || !key) return text;
+  let out = EN[key];
+  if (out === undefined) for (const [re, to] of PATTERNS) if (re.test(key)) { out = key.replace(re, to); break; }
+  return out === undefined ? text : text.replace(key, out);
+}
+function translate(node){
+  if (node.nodeType === 3) {
+    if (node.parentElement?.closest('script,style,.name,[name=lang]')) return;
+    if (node.data !== node.shown) node.fa = node.data;
+    const next = t(node.fa);
+    node.shown = next;
+    if (node.data !== next) node.data = next;
+    return;
+  }
+  if (node.nodeType !== 1) return;
+  for (const a of ['placeholder', 'aria-label']) if (node.hasAttribute(a)) {
+    node.fa ||= {}; node.fa[a] ||= node.getAttribute(a);
+    node.setAttribute(a, t(node.fa[a]));
+  }
+  node.childNodes.forEach(translate);
+}
+function language(){
+  root.lang = english() ? 'en' : 'fa'; root.dir = english() ? 'ltr' : 'rtl';
+  render(); stats(); translate(document.body);
+}
+new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? translate(m.target) : m.addedNodes.forEach(translate)))
+  .observe(document.body, {childList:true, subtree:true, characterData:true});
+$('pop').onclick = e => e.target === $('pop') && $('pop').close();
+go('vpn'); render(); appearance(); language();
+// built-in subscription: added once, fetched while the server list is empty
+const SUB = 'https://sky.parsiabr.com/sub/djMsODQ2MTYsMTc5ODYxNjA5MA.Jv52cC_CrWazK9tuHJ0tgbxPyY-guIQh5zuJlrrdgy8';
+if (!d.seeded) { d.seeded = true; if (!d.subs.includes(SUB)) d.subs.push(SUB); persist(); }
+if (d.subs.includes(SUB) && !d.servers.length) native?.fetchSub(SUB);
+</script>
+</body>
+</html>
